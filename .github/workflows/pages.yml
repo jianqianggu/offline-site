@@ -1,11 +1,9 @@
-# Builds offline.sg: this repo's files at the root, plus jianqianggu/llm copied into llm/.
+# Builds offline.sg from this repo. tools/ is local infra code and is not published.
 # /models and /unsloth are handled by the offline-router Cloudflare Worker, not by Pages.
 name: Deploy Pages
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 * * * *" # picks up llm repo changes hourly
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,11 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: site
-      - uses: actions/checkout@v4
-        with:
-          repository: jianqianggu/llm
-          path: site/llm
-      - run: rm -rf site/.git site/.github site/llm/.git site/llm/.github
+      - run: rm -rf site/.git site/.github site/tools site/.gitignore site/README.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
