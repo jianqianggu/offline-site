@@ -235,6 +235,14 @@
             <div class="model-item"><strong id="m-composer">composer2.5</strong><span>Composer 2.5 <span class="tag tag-cursor">cursor</span><span class="tag" style="background:#14532d;color:#86efac">verified 2026-12-07</span></span><button class="copy-btn" onclick="copyModel('composer2.5')">Copy</button></div>
         </div>
 
+        <h3>OpenCode Go Models</h3>
+        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
+            Cloud route through the OpenCode Go subscription (<code>opencode.ai/inference/go/openai/v1</code>). Counts against the Go plan's usage allowance; usage counts double on weekdays 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC.
+        </p>
+        <div class="model-list">
+            <div class="model-item"><strong id="m-dsflash">deepseek-v4.1-flash</strong><span>DeepSeek V4.1 Flash (2026-10-17) &bull; 1M context (1,000,000) &bull; 384K max output &bull; tools &bull; reasoning (<code>reasoning_effort</code> low/high/max) <span class="tag tag-vision">vision</span> <span class="tag" style="background:#1e3a8a;color:#93c5fd">opencode go</span></span><button class="copy-btn" onclick="copyModel('deepseek-v4.1-flash')">Copy</button></div>
+        </div>
+
         <h3>Whisper Audio</h3>
         <div class="model-list">
             <div class="model-item"><strong id="m-w1">whisper-1</strong><span>OpenAI alias <span class="tag tag-audio">audio</span></span><button class="copy-btn" onclick="copyModel('whisper-1')">Copy</button></div>
@@ -296,6 +304,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div class="arch"><strong>llama-backend &amp; proxy (ports 8080/8081)</strong>Standalone llama.cpp (ROCm / HIP) for local GGUF models; standby <code>qwen4-35b</code> on b13024 with engram table lazy-read from NVMe (Qwen 4/3.8/3.6, Inkling 2 Mini, Fara 1.5)</div>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
         <div class="arch"><strong>cursor-api-proxy (port 8765)</strong>Cursor CLI → OpenAI-compatible API bridge (Grok, Composer)</div>
+        <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>
     </div>
 
