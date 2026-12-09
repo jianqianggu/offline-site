@@ -9,6 +9,7 @@
     "grok-4.7-xhigh": "openai/grok-4.7-xhigh",
     "grok-4.7": "openai/grok-4.7-xhigh",
     "composer2.5": "openai/composer-2.5",
+    "deepseek-v4.1-flash": "openai/deepseek-v4.1-flash",
     "qwen4-35b": "openai/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
     "fara1.5": "openai/Fara1.5-27B-Q4_K_M.gguf",
     "qwen3.8-uncensored": "openai/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ4_XS.gguf",
@@ -70,6 +71,13 @@
         "whisper-large-v3-turbo",
         "whisper-large-v3",
         "whisper-medium"
+      ]
+    },
+    "opencode_go": {
+      "type": "cloud (OpenCode Go subscription)",
+      "api_base": "https://opencode.ai/inference/go/openai/v1",
+      "models": [
+        "deepseek-v4.1-flash"
       ]
     },
     "cursor_api_proxy": {
@@ -140,16 +148,20 @@
     "qwen4-35b",
     "fara1.5",
     "qwen3.8-uncensored",
-    "inkling-2-mini-uncensored"
+    "inkling-2-mini-uncensored",
+    "deepseek-v4.1-flash"
   ],
   "audio_models": [
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-09T13:56:04.352267+00:00",
+  "updated_at": "2026-12-09T14:38:31.153062+00:00",
   "cursor_models": [
     "grok-4.7-xhigh",
     "grok-4.7",
     "composer2.5"
+  ],
+  "opencode_models": [
+    "deepseek-v4.1-flash"
   ]
 }
