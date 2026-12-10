@@ -10,7 +10,6 @@
     "grok-4.7": "openai/grok-4.7-xhigh",
     "composer2.5": "openai/composer-2.5",
     "deepseek-v4.1-flash": "openai/deepseek-v4.1-flash",
-    "hy4-flash": "openai/hy4-flash",
     "qwen4-35b": "openai/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
     "fara1.5": "openai/Fara1.5-27B-Q4_K_M.gguf",
     "qwen3.8-uncensored": "openai/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ4_XS.gguf",
@@ -64,21 +63,6 @@
     "unsloth": {
       "service": "unsloth-studio.service",
       "port": 8888
-    },
-    "dgx_spark": {
-      "host": "spark-1 (DGX Spark, GB10, 128 GB unified memory)",
-      "service": "llama-hy4-flash.service",
-      "api_base": "http://100.114.190.39:8080/v1 (Tailscale)",
-      "backend": "llama.cpp with Tencent hy4-flash Spark patch (CUDA, sm_121a)",
-      "model": "Hy4-flash-SPARK-4Bit-Fast.gguf (222B MoE, NVFP4, 160 GB, mmap from NVMe)",
-      "context_window": 262144,
-      "kv_cache": "f16",
-      "speculative": "draft-mtp",
-      "parallel": 1,
-      "models": [
-        "hy4-flash"
-      ],
-      "litellm_timeout_s": 1800
     },
     "whisper_server": {
       "service": "whisper-server.service",
@@ -158,18 +142,6 @@
       "measured_at": "2026-12-06T05:00:00+00:00",
       "prefill_tok_s": 1018.4,
       "ttft_s": 246.9
-    },
-    "hy4-flash": {
-      "decode_tok_s": 31.4,
-      "prefill_tok_s": 704,
-      "cold_load_s": 180,
-      "context_tokens": 262144,
-      "quant": "SPARK-4Bit NVFP4 (Tencent)",
-      "backend": "llama.cpp hy4-flash Spark patch, CUDA GB10",
-      "measured_at": "2026-12-10T03:30:00+00:00",
-      "prefill_full_ctx_tok_s": 438,
-      "full_ctx_prompt_tokens": 260394,
-      "full_ctx_decode_tok_s": 22.4
     }
   },
   "vision_models": [
@@ -183,7 +155,7 @@
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-09T14:38:31.153062+00:00",
+  "updated_at": "2026-12-10T03:49:01.234548+00:00",
   "cursor_models": [
     "grok-4.7-xhigh",
     "grok-4.7",
