@@ -243,6 +243,14 @@
             <div class="model-item"><strong id="m-dsflash">deepseek-v4.1-flash</strong><span>DeepSeek V4.1 Flash (2026-10-17) &bull; 1M context (1,000,000) &bull; 384K max output &bull; tools &bull; reasoning (<code>reasoning_effort</code> low/high/max) <span class="tag tag-vision">vision</span> <span class="tag" style="background:#1e3a8a;color:#93c5fd">opencode go</span></span><button class="copy-btn" onclick="copyModel('deepseek-v4.1-flash')">Copy</button></div>
         </div>
 
+        <h3>DGX Spark Models</h3>
+        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
+            Served from the DGX Spark (GB10, 128 GB unified memory) over Tailscale by llama.cpp with Tencent's Spark patch (<code>llama-hy4-flash.service</code>), routed by LiteLLM. One request at a time; the model reasons before answering, so leave room in <code>max_tokens</code>.
+        </p>
+        <div class="model-list">
+            <div class="model-item"><strong id="m-hy4flash">hy4-flash</strong><span>Tencent Hy4-flash (222B MoE, SPARK-4Bit NVFP4) &bull; 256K context (262,144) &bull; reasoning &bull; MTP speculative decoding &bull; ~31 tok/s decode, ~700 tok/s prefill (full 260K-token prompt: 438 tok/s, ~10 min) &bull; text only <span class="tag" style="background:#3b0764;color:#d8b4fe">dgx spark</span><span class="tag" style="background:#14532d;color:#86efac">verified 2026-12-10</span></span><button class="copy-btn" onclick="copyModel('hy4-flash')">Copy</button></div>
+        </div>
+
         <h3>Whisper Audio</h3>
         <div class="model-list">
             <div class="model-item"><strong id="m-w1">whisper-1</strong><span>OpenAI alias <span class="tag tag-audio">audio</span></span><button class="copy-btn" onclick="copyModel('whisper-1')">Copy</button></div>
@@ -305,6 +313,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
         <div class="arch"><strong>cursor-api-proxy (port 8765)</strong>Cursor CLI → OpenAI-compatible API bridge (Grok, Composer)</div>
         <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
+        <div class="arch"><strong>DGX Spark (Tailscale, port 8080)</strong>LiteLLM routes <code>hy4-flash</code> to llama.cpp (Tencent Spark patch, CUDA GB10) on <code>spark-1</code>: SPARK-4Bit GGUF mmap-loaded from local NVMe, 256K F16 KV, MTP draft</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>
     </div>
 
