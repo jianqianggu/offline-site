@@ -13,6 +13,8 @@
     "kimi-k3.1-pro": "openai/kimi-k3.1-pro",
     "glm-5.3": "openai/glm-5.3",
     "hy4-flash": "openai/hy4-flash",
+    "gpt-6.3-astra": "chatgpt/gpt-6.3-astra",
+    "gpt-6.2-sol": "chatgpt/gpt-6.2-sol",
     "qwen4-35b": "openai/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
     "fara1.5": "openai/Fara1.5-27B-Q4_K_M.gguf",
     "qwen3.8-uncensored": "openai/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ4_XS.gguf",
@@ -158,7 +160,7 @@
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-12T01:10:01.244288+00:00",
+  "updated_at": "2026-12-12T03:57:42.678065+00:00",
   "cursor_models": [
     "grok-4.7-xhigh",
     "grok-4.7",
