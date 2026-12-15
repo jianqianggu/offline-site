@@ -3,6 +3,7 @@
 GitHub Pages source for https://offline.sg.
 
 - `/` is `index.html`.
+- `/maps/` is pulled at build time from [jianqianggu/singapore-3d-map](https://github.com/jianqianggu/singapore-3d-map).
 - `/llm/` is the LLM endpoints and status page. `llm/endpoints.json` and `llm/status.html`
   are regenerated on the GPU server by `~/.config/litellm/update_gh_pages.py`
   (user timer `llm-ghpages-sync`), which commits here at most hourly; each push redeploys the site.

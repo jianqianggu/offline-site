@@ -1,4 +1,5 @@
 # Builds offline.sg from this repo. tools/ is local infra code and is not published.
+# /maps/ is pulled at build time from jianqianggu/singapore-3d-map.
 # /models and /unsloth are handled by the offline-router Cloudflare Worker, not by Pages.
 name: Deploy Pages
 on:
@@ -19,7 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: site
-      - run: rm -rf site/.git site/.github site/tools site/.gitignore site/README.md
+      - run: |
+          git clone --depth 1 https://github.com/jianqianggu/singapore-3d-map.git site/maps
+          rm -rf site/.git site/.github site/tools site/.gitignore site/README.md
+          rm -rf site/maps/.git site/maps/.gitignore site/maps/README.md site/maps/package.json site/maps/scripts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
