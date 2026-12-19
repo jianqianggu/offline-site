@@ -9,9 +9,9 @@
   <meta name="description" content="Solve today's Python challenge for six hours of API access to DeepSeek V4.1 Flash Abliterated on two GB10 GPUs.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="./uncaged.css?v=3">
+  <link rel="stylesheet" href="./uncaged.css?v=4">
   <script src="./python-editor.js?v=3" defer></script>
-  <script src="./uncaged.js?v=3" defer></script>
+  <script src="./uncaged.js?v=4" defer></script>
 </head>
 <body>
   <div class="term-shell">
@@ -85,11 +85,17 @@
         <div class="eyebrow"><span class="p-ok">[ PASS ]</span><span id="expiry"></span></div>
         <h2>Your API is ready</h2>
         <p class="fine">Copy your token before closing this tab. Keep it private.</p>
-        <div class="setting"><label for="token">API token</label><input id="token" type="password" readonly autocomplete="off"><button data-copy="token">Copy</button></div>
+        <div class="setting token-setting">
+          <label for="token">API token</label>
+          <input id="token" readonly autocomplete="off" spellcheck="false" aria-describedby="token-hint" title="Double-click to copy the full token">
+          <button id="show-token" aria-controls="token" aria-pressed="false">Show</button>
+          <button data-copy="token" aria-label="Copy API token">Copy</button>
+        </div>
+        <p id="token-hint">Double-click the masked token to copy it.</p>
+        <p id="copied" role="status" aria-live="polite"></p>
         <div class="setting"><label for="url">Base URL</label><input id="url" readonly value="https://offline.sg/models/v1"><button data-copy="url">Copy</button></div>
         <div class="setting"><label for="model">Model ID</label><input id="model" readonly><button data-copy="model">Copy</button></div>
         <p class="fine">OpenAI-compatible chat completions · 1 request at a time · 6 requests/min · 12,000 tokens/min</p>
-        <p id="copied" role="status"></p>
       </section>
       <noscript>Enable JavaScript to run the Python challenge.</noscript>
       <iframe id="sandbox" src="./runner.html" sandbox="allow-scripts" hidden title="Isolated Python runner"></iframe>

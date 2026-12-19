@@ -102,7 +102,8 @@ function render() {
   if (pass && pass.expires <= now) {
     pass = null;
     storage.save('pass', null, true);
-    $('token').value = '';
+    displayToken(false);
+    $('copied').textContent = '';
     say('Your pass expired. Refresh availability for another pass.');
   }
   $('challenge').hidden = !!pass;
@@ -147,23 +148,63 @@ async function loadStatus() {
     render();
   }
 }
+// Masked characters are display-only. Every copy path uses the full
+// unexpired pass in memory, including native copy from a partial selection.
+function displayToken(visible) {
+  $('token').value = !pass ? '' : visible ? pass.token : '•'.repeat(24);
+  $('show-token').textContent = visible ? 'Hide' : 'Show';
+  $('show-token').setAttribute('aria-pressed', String(visible));
+}
 function reveal() {
-  $('token').value = pass.token;
+  displayToken(false);
   $('model').value = pass.model;
   render();
 }
+function copyValue(input) {
+  if (!pass || pass.expires <= Date.now() / 1000) {
+    render();
+    return '';
+  }
+  return input.id === 'token' ? pass.token : input.value;
+}
+function copied(input) {
+  $('copied').textContent = input.id === 'token' ? 'Full API token copied.' : input.labels[0].textContent + ' copied.';
+}
+async function copyField(input) {
+  const value = copyValue(input);
+  if (!value) return;
+  $('copied').textContent = '';
+  try {
+    await navigator.clipboard.writeText(value);
+    copied(input);
+  } catch {
+    input.focus();
+    input.select();
+    $('copied').textContent = 'Clipboard blocked. Use the copy command on the selected field.';
+  }
+}
+$('show-token').onclick = () => {
+  displayToken($('show-token').getAttribute('aria-pressed') !== 'true');
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && pass) displayToken(false);
+});
+const tokenField = $('token');
+tokenField.addEventListener('click', () => tokenField.select());
+tokenField.addEventListener('dblclick', event => {
+  event.preventDefault();
+  tokenField.select();
+  copyField(tokenField);
+});
+tokenField.addEventListener('copy', event => {
+  event.preventDefault();
+  const value = copyValue(tokenField);
+  if (!value || !event.clipboardData) return;
+  event.clipboardData.setData('text/plain', value);
+  copied(tokenField);
+});
 document.querySelectorAll('[data-copy]').forEach(btn => {
-  btn.onclick = async () => {
-    const input = $(btn.dataset.copy);
-    try {
-      await navigator.clipboard.writeText(input.value);
-      $('copied').textContent = input.labels[0].textContent + ' copied.';
-    } catch {
-      input.focus();
-      input.select();
-      $('copied').textContent = 'Clipboard access blocked. Allow it and retry.';
-    }
-  };
+  btn.onclick = () => copyField($(btn.dataset.copy));
 });
 function runPython(code, cases) {
   return new Promise((resolve, reject) => {
