@@ -1,6 +1,5 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const editor = $('code');
 const api = '/models/uncaged/';
 const storage = {
   read(name, tab = false) {
@@ -33,63 +32,27 @@ function say(text, kind = '') {
   $('result').textContent = text;
   $('result').dataset.kind = kind;
 }
-function highlight() {
-  const text = editor.value;
-  const out = $('highlight');
-  const tokens = /#[^\n]*|\b(?:def|return|if|elif|else|for|in|while|True|False|None|class|break|continue|pass|import|from|and|or|not|is|lambda|yield)\b|\b(?:\d+|int|list|TreeNode|deque|range|len|sum|solve)\b/g;
-  const children = [];
-  let last = 0;
-  for (const m of text.matchAll(tokens)) {
-    children.push(text.slice(last, m.index));
-    const item = document.createElement(m[0][0] === '#' ? 'em' :
-      /^(int|list|TreeNode|deque|range|len|sum|solve|\d+)$/.test(m[0]) ? 'span' : 'i');
-    item.textContent = m[0];
-    children.push(item);
-    last = m.index + m[0].length;
-  }
-  out.replaceChildren(...children, text.slice(last) + '\n');
-  $('lines').textContent = text.split('\n').map((_, i) => i + 1).join('\n') + '\n';
-  syncScroll();
-}
-function syncScroll() {
-  $('highlight').scrollTop = $('lines').scrollTop = editor.scrollTop;
-  $('highlight').scrollLeft = editor.scrollLeft;
-}
-editor.onscroll = syncScroll;
-let draftTimer, frame;
+let draftTimer;
 function saveDraft() {
   clearTimeout(draftTimer);
   if (problem) storage.save('code.' + problem.day, editor.value);
 }
-editor.oninput = () => {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(highlight);
+const editor = window.createPythonEditor($('code'), () => {
   clearTimeout(draftTimer);
   draftTimer = setTimeout(saveDraft, 400);
-};
+}, () => $('submit').click());
+editor.readOnly = true;
 window.addEventListener('pagehide', saveDraft);
-editor.onblur = saveDraft;
-editor.onkeydown = e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    $('submit').click();
-    return;
-  }
-  if ((e.key !== 'Tab' || e.shiftKey || e.altKey) && e.key !== 'Enter') return;
-  e.preventDefault();
-  const line = editor.value.slice(0, editor.selectionStart).split('\n').pop();
-  const indent = line.match(/^ */)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
-  editor.setRangeText(e.key === 'Tab' ? '    ' : '\n' + indent,
-                      editor.selectionStart, editor.selectionEnd, 'end');
-  editor.oninput();
-};
+$('code').addEventListener('focusout', saveDraft);
+for (const id of ['indent', 'outdent']) {
+  $(id).onmousedown = event => event.preventDefault();
+  $(id).onclick = () => editor.indent(id === 'indent');
+}
 function starter() { return problem.signature + '\n    # Your solution\n    '; }
 $('reset').onclick = () => {
   if (!problem || busy) return;
   if (editor.value !== starter() && !confirm('Reset your solution to the starter code?')) return;
-  editor.value = starter();
-  editor.oninput();
-  editor.focus();
+  editor.reset(starter());
   say('Ready.');
 };
 function py(value) { return JSON.stringify(value).replaceAll(',', ', ').replaceAll('null', 'None'); }
@@ -107,9 +70,7 @@ function showProblem(p) {
     row.append(py(ex.input), answer);
     return row;
   }));
-  editor.disabled = false;
-  editor.value = storage.read('code.' + p.day) ?? starter();
-  highlight();
+  editor.load(storage.read('code.' + p.day) ?? starter());
 }
 
 async function request(action, payload) {
@@ -162,7 +123,7 @@ function render() {
   $('reset').disabled = busy || !problem;
   $('refresh').disabled = busy || loading;
   $('submit').disabled = busy || loading || !available || !problem || !seats?.available;
-  editor.readOnly = busy;
+  $('indent').disabled = $('outdent').disabled = editor.readOnly = busy || !problem;
 }
 async function loadStatus() {
   if (loading) return;

@@ -15,3 +15,5 @@ GitHub Pages source for https://offline.sg.
 
 The old address https://jianqianggu.github.io/llm/ redirects here; the
 [jianqianggu/llm](https://github.com/jianqianggu/llm) repo is archived.
+
+The Python editor is bundled locally. To rebuild after changing `tools/uncaged-editor/editor.js`, run `npm ci` and `npm run build` in that folder. Commit the generated JS and license notices under `uncaged/`. The page loads status once on open and on manual refresh.

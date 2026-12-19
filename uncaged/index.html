@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; connect-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'">
   <title>Uncaged · DeepSeek V4.1 Flash Abliterated · offline.sg</title>
   <meta name="description" content="Solve today's Python challenge for six hours of API access to DeepSeek V4.1 Flash Abliterated on two GB10 GPUs.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="./uncaged.css">
-  <script src="./uncaged.js?v=2" defer></script>
+  <link rel="stylesheet" href="./uncaged.css?v=3">
+  <script src="./python-editor.js?v=3" defer></script>
+  <script src="./uncaged.js?v=3" defer></script>
 </head>
 <body>
   <div class="term-shell">
@@ -53,14 +54,17 @@
           </div>
           <div>
             <div class="editor">
-              <div class="bar"><label for="code">solve.py</label><button id="reset">Reset</button></div>
-              <div class="source">
-                <div id="lines" aria-hidden="true"></div>
-                <div class="typing">
-                  <pre id="highlight" aria-hidden="true"></pre>
-                  <textarea id="code" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Python solution" disabled></textarea>
-                </div>
+              <div class="bar">
+                <span>solve.py</span>
+                <button id="outdent" title="Outdent (Shift+Tab)" aria-label="Outdent" disabled>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16M2 17h16M9 8h9M9 12h9M5 7l-3 3 3 3"/></svg>
+                </button>
+                <button id="indent" title="Indent four spaces (Tab)" aria-label="Indent" disabled>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16M2 17h16M9 8h9M9 12h9M2 7l3 3-3 3"/></svg>
+                </button>
+                <button id="reset" disabled>Reset</button>
               </div>
+              <div id="code" class="source"></div>
               <div class="actions">
                 <button id="test" disabled>Run examples</button>
                 <button id="submit" class="primary" disabled>Submit →</button>
