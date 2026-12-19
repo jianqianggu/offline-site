@@ -1,0 +1,558 @@
+@font-face {
+  font-family: 'Ubuntu Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/UbuntuMono-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Ubuntu Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/UbuntuMono-Bold.woff2') format('woff2');
+}
+
+:root {
+  --bg: #000000;
+  --ink: #f3f4f0;
+  --ink-dim: #d8dad4;
+  --muted: #969992;
+  --green: #8ae234;
+  --blue: #7bb7ff;
+  --cyan: #5ce6e6;
+  --amber: #ffd166;
+  --orange: #ff9666;
+  --violet: #caa6ff;
+  --rule: #222222;
+  --hl-bg: #ffffff;
+  --hl-ink: #000000;
+  --parent-hl-bg: #7bb7ff;
+  --parent-hl-ink: #000000;
+  --scroll-track: #0a0a0a;
+  --scroll-thumb: #555555;
+  --font: 'Ubuntu Mono', 'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Classic computer-blue mode */
+html[data-theme="blue"] {
+  --bg: #0000aa;
+  --ink: #ffffff;
+  --ink-dim: #e2e8ff;
+  --muted: #a8baff;
+  --green: #66ff66;
+  --blue: #66ffff;
+  --cyan: #66ffff;
+  --amber: #ffff66;
+  --orange: #ffb366;
+  --violet: #f0b3ff;
+  --rule: #3e56cc;
+  --hl-bg: #ffffff;
+  --hl-ink: #0000aa;
+  --parent-hl-bg: #66ffff;
+  --parent-hl-ink: #0000aa;
+  --scroll-track: #000080;
+  --scroll-thumb: #b8c6ff;
+}
+
+/* Classic Ubuntu terminal aubergine mode */
+html[data-theme="ubuntu"] {
+  --bg: #300a24;
+  --ink: #ffffff;
+  --ink-dim: #e9dde5;
+  --muted: #b89bb0;
+  --green: #8ae234;
+  --blue: #80bfff;
+  --cyan: #5ce6e6;
+  --amber: #ffd166;
+  --orange: #ff9666;
+  --violet: #d4b2ff;
+  --rule: #552647;
+  --hl-bg: #ffffff;
+  --hl-ink: #300a24;
+  --parent-hl-bg: #80bfff;
+  --parent-hl-ink: #000000;
+  --scroll-track: #220619;
+  --scroll-thumb: #8a5678;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16.5px;
+  line-height: 1.44;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Full-Viewport Terminal Layout */
+.term-shell {
+  min-height: 100dvh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* Top Path & Theme Line */
+.term-top {
+  padding: 10px 16px 6px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15.5px;
+  flex-shrink: 0;
+}
+
+.ranger-path {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.r-host {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.r-dir {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.r-file {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.mode-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.mode-btn {
+  font-family: var(--font);
+  font-size: 13.5px;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.mode-btn:hover,
+.mode-btn:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+/* 3-Column Ranger Layout */
+.ranger-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 12ch 30ch minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 8px 16px 8px;
+  overflow: hidden;
+}
+
+/* Column 1: Parent */
+.col-parent {
+  overflow-y: auto;
+  padding-right: 10px;
+  border-right: 1px solid var(--rule);
+}
+
+.parent-entry {
+  display: block;
+  padding: 0 6px;
+  font-weight: 700;
+  background: var(--parent-hl-bg);
+  color: var(--parent-hl-ink);
+  white-space: nowrap;
+}
+
+/* Column 2: File & Route Titles (ONLY the title row highlights white) */
+.col-list {
+  overflow-y: auto;
+  padding-right: 12px;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 1px 7px;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 16.5px;
+  line-height: 1.44;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.list-item .item-name {
+  padding: 0 3px;
+  margin-left: -3px;
+}
+
+.list-item.is-dir .item-name {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+a.list-item .item-name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.list-item.is-file .item-name {
+  color: var(--ink-dim);
+}
+
+.list-item.is-api .item-name {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.item-meta {
+  color: var(--muted);
+  font-size: 14.5px;
+  flex-shrink: 0;
+}
+
+.meta-dir { color: var(--blue); }
+.meta-api { color: var(--cyan); }
+.meta-green { color: var(--green); }
+.meta-amber { color: var(--amber); }
+.meta-orange { color: var(--orange); }
+.meta-violet { color: var(--violet); }
+
+/* Non-link active indicator (bold text only, no white highlight) */
+button.list-item.active .item-name {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+button.list-item.is-api.active .item-name {
+  color: var(--cyan);
+}
+
+button.list-item:focus-visible {
+  outline: 1px dotted var(--muted);
+}
+
+/* Only real <a> links get white mouse-over highlight (title text only) */
+a.list-item:hover .item-name,
+a.list-item:focus-visible .item-name {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  text-decoration: none;
+}
+
+a.list-item:focus-visible {
+  outline: none;
+}
+
+.list-sep {
+  height: 10px;
+  flex-shrink: 0;
+}
+
+/* Column 3: Quiet Readable Preview Pane */
+.col-preview {
+  overflow-y: auto;
+  padding: 0 16px 28px 4px;
+  min-width: 0;
+}
+
+.preview-panel {
+  display: none;
+  max-width: 72ch;
+}
+
+.preview-panel.active {
+  display: block;
+}
+
+.p-line {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.p-head {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.p-sub {
+  color: var(--cyan);
+}
+
+.p-dim {
+  color: var(--ink-dim);
+}
+
+.p-muted {
+  color: var(--muted);
+}
+
+.p-ok {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.p-warn {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.p-orange {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.p-violet {
+  color: var(--violet);
+  font-weight: 700;
+}
+
+.p-gap {
+  height: 0.9em;
+}
+
+.kv-row {
+  display: grid;
+  grid-template-columns: 19ch minmax(0, 1fr);
+  gap: 0 2ch;
+  margin-bottom: 5px;
+  align-items: baseline;
+}
+
+.kv-k {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.kv-k.k-green { color: var(--green); }
+.kv-k.k-cyan { color: var(--cyan); }
+.kv-k.k-amber { color: var(--amber); }
+.kv-k.k-violet { color: var(--violet); }
+
+.kv-v {
+  color: var(--ink-dim);
+}
+
+/* Plain hyperlinks: highlight ONLY the hyperlink text in white on mouse-over */
+.t-link {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+
+.t-link:hover,
+.t-link:focus-visible {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  text-decoration: none;
+  outline: none;
+}
+
+.endpoint-plain {
+  color: var(--cyan);
+  font-weight: 700;
+  user-select: all;
+}
+
+/* Ubuntu ls-style colored applications list */
+.ls-apps {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 10px 36px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-green { color: var(--green); }
+.app-amber { color: var(--amber); }
+.app-violet { color: var(--violet); }
+
+/* Giant transparent pricing display */
+.price-giant {
+  margin: 6px 0 18px;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.12;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -0.02em;
+}
+
+.price-sub {
+  margin: 0 0 16px;
+  font-size: clamp(1.05rem, 1.9vw, 1.4rem);
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.price-credit {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--amber);
+}
+
+.sec-point {
+  margin: 0 0 10px;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  line-height: 1.38;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sec-point.accent {
+  color: var(--cyan);
+}
+
+/* Quiet Bottom Status Line */
+.ranger-status {
+  padding: 5px 16px 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.ranger-status::-webkit-scrollbar {
+  display: none;
+}
+
+.st-left,
+.st-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.st-ok {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.st-accent {
+  color: var(--amber);
+}
+
+/* Standalone page helper (/uncaged/) */
+.term-single {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 32px;
+}
+
+.term-single-inner {
+  max-width: 72ch;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+}
+
+@media (max-width: 860px) {
+  .term-shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .ranger-main {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    overflow: visible;
+    padding-bottom: 20px;
+  }
+
+  .col-parent {
+    display: none;
+  }
+
+  .col-list {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    padding-right: 0;
+    padding-bottom: 10px;
+    overflow: visible;
+  }
+
+  .col-preview {
+    padding: 0 2px 16px;
+    overflow: visible;
+  }
+
+  .kv-row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+    margin-bottom: 7px;
+  }
+}

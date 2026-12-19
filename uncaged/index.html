@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uncaged — offline.sg</title>
+  <meta name="description" content="Self-hosted Abliterated V4.1 running on 2x NVIDIA DGX Sparks at offline.sg/uncaged.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path">
+        <span class="r-host">offline.sg</span> <span class="r-dir">/</span><span class="r-file">uncaged/</span>
+      </div>
+      <div class="mode-group" role="group" aria-label="Display theme">
+        <button type="button" class="mode-btn active" data-set-theme="black">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue">blue</button>
+        <button type="button" class="mode-btn" data-set-theme="ubuntu">ubuntu</button>
+      </div>
+    </header>
+
+    <main class="term-single">
+      <div class="term-single-inner">
+        <p class="p-line"><span class="p-warn">[ WAIT ]</span>  <span class="p-dim">offline.sg/uncaged provisioning.</span></p>
+        <div class="p-gap"></div>
+        <p class="p-line p-head">UNCAGED &mdash; Abliterated V4.1</p>
+        <div class="p-gap"></div>
+        <div class="kv-row"><span class="kv-k k-violet">model</span><span class="kv-v">Abliterated V4.1 (open-weight local build)</span></div>
+        <div class="kv-row"><span class="kv-k k-cyan">hardware</span><span class="kv-v">2x NVIDIA DGX Spark (GB10, 256 GB unified memory total)</span></div>
+        <div class="kv-row"><span class="kv-k k-green">api base</span><span class="kv-v"><span class="endpoint-plain">https://offline.sg/models/v1</span></span></div>
+        <div class="kv-row"><span class="kv-k k-amber">status</span><span class="kv-v p-warn">Provisioning</span></div>
+        <div class="p-gap"></div>
+        <p class="p-line"><a class="t-link" href="/">/</a>  <a class="t-link" href="/llm/">/llm/</a>  <a class="t-link" href="/maps/">/maps/</a></p>
+      </div>
+    </main>
+
+    <footer class="ranger-status">
+      <div class="st-left">
+        <span class="p-violet">2x GB10 Spark</span>
+        <span>256 GB unified</span>
+      </div>
+      <div class="st-right">
+        <span class="st-accent">offline.sg/uncaged</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtns = document.querySelectorAll('[data-set-theme]');
+      modeBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          const mode = b.getAttribute('data-set-theme');
+          root.setAttribute('data-theme', mode);
+          modeBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -65,24 +65,33 @@
             <button class="btn" onclick="copyText('llm-text')">Copy</button>
         </div>
 
-        <!-- Inline Chat Panel for qwen4-35b (standby model) -->
+        <!-- Inline Chat & Connectivity Panel -->
         <div style="background:#0b1120;border:1px solid #1e293b;border-radius:0.5rem;padding:1.25rem;margin:1rem 0">
-            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test Chat <span class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen4-35b</span></h2>
+            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test Chat &amp; Connectivity <span id="chat-model-badge" class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen4-35b</span></h2>
             <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.75rem;line-height:1.4">
-                Interactive web test for the standby local model (Qwen4-35B-A3B • UD-IQ4_XS • llama.cpp b13024 • 256K context • engram table lazy-read from NVMe).
+                Interactive connectivity test for any configured chat model via <code>https://offline.sg/models/v1</code>.
                 API key is kept strictly in browser session memory and never persisted to localStorage or external trackers.
-                Retrieve your existing key from <code>~/.config/litellm/config.yaml</code> or server environment.
+                Use your LiteLLM API key to test connectivity directly from the browser.
             </p>
-            <div style="margin-bottom:0.6rem">
-                <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-key">LiteLLM API Key (in-memory only)</label>
-                <input type="password" id="chat-key" class="chat-input" placeholder="Bearer key for LiteLLM..." autocomplete="off" spellcheck="false">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem">
+                <div>
+                    <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-model">Model</label>
+                    <select id="chat-model" class="chat-input" onchange="onModelChange()">
+                        <option value="qwen4-35b">qwen4-35b</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-key">LiteLLM API Key (in-memory only)</label>
+                    <input type="password" id="chat-key" class="chat-input" placeholder="Bearer key for LiteLLM..." autocomplete="off" spellcheck="false">
+                </div>
             </div>
             <div style="margin-bottom:0.6rem">
-                <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-prompt">Prompt (non-streaming, max 512 tokens)</label>
+                <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-prompt">Prompt (non-streaming)</label>
                 <textarea id="chat-prompt" class="chat-textarea" rows="3" placeholder="Enter prompt, e.g. Calculate 17 * 23..."></textarea>
             </div>
             <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap">
                 <button id="chat-send-btn" class="btn btn-primary" onclick="sendChat()">Send</button>
+                <button id="chat-ping-btn" class="btn" onclick="pingModels()">Ping /v1/models</button>
                 <button id="chat-cancel-btn" class="btn" onclick="cancelChat()" disabled>Cancel</button>
                 <span id="chat-status" style="font-size:0.75rem;color:var(--muted)">Idle</span>
                 <span id="chat-timer" style="font-size:0.75rem;font-family:var(--mono);color:var(--accent)"></span>
@@ -268,7 +277,7 @@
         <h3>Setup &amp; Usage</h3>
         <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.5rem">
             Export environment variables to configure Anthropic CLI or OpenAI-compatible tooling.
-            Authentication uses your private key from <code>~/.config/litellm/config.yaml</code> or server environment.
+            Authentication uses your LiteLLM API key.
         </p>
         <pre>export ANTHROPIC_BASE_URL="<span id="cli-url">https://offline.sg/models</span>"
 export ANTHROPIC_API_KEY="&lt;your-litellm-api-key&gt;"
@@ -284,7 +293,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
                 • <strong>Idle Persistence:</strong> Once loaded, a model remains resident indefinitely (<code>idle_unload_s: 0</code>) to eliminate cold startup latency on subsequent prompts. Unloading occurs strictly on explicit model switches, controlled service stops, or failures.
             </p>
             <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Streaming Support:</strong> SSE streaming works through <code>https://offline.sg/models/v1</code>. The test chat on this page uses <code>stream: false</code> (bounded to 512 tokens). Streaming is also supported directly on LAN (<code>192.168.0.12:8000</code>) and Tailscale (<code>100.64.91.97:8000</code>) routes.
+                • <strong>Streaming Support:</strong> SSE streaming works through <code>https://offline.sg/models/v1</code>. The test chat on this page uses <code>stream: false</code> (bounded to 512 tokens). Streaming is also supported directly on private LAN and Tailscale routes.
             </p>
             <p style="color:var(--muted);margin-bottom:0.4rem">
                 • <strong>Standby Model:</strong> <code>qwen4-35b</code> (Qwen4-35B-A3B UD-IQ4_XS on llama.cpp b13024) is the default resident model and starts with the host.
@@ -295,16 +304,6 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         </div>
     </div>
 
-    <!-- Unsloth Studio Card -->
-    <div class="card">
-        <h2>Unsloth Studio <span id="unsloth-badge" class="badge badge-unk">Checking...</span></h2>
-        <div class="url-box">
-            <a id="unsloth-url" href="https://unsloth.offline.sg" target="_blank"><span id="unsloth-text">https://unsloth.offline.sg</span></a>
-            <button class="btn" onclick="copyText('unsloth-text')">Copy</button>
-        </div>
-        <p style="color:var(--muted);font-size:0.85rem">Fine-tuning &amp; LLM Studio Web UI (port 8888)</p>
-    </div>
-
     <!-- Architecture Card -->
     <div class="card">
         <h2>Architecture</h2>
@@ -313,7 +312,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
         <div class="arch"><strong>cursor-api-proxy (port 8765)</strong>Cursor CLI → OpenAI-compatible API bridge (Grok, Composer)</div>
         <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
-        <div class="arch"><strong>DGX Spark (Tailscale, port 8080)</strong>LiteLLM routes <code>hy4-flash</code> to llama.cpp (Tencent Spark patch, CUDA GB10) on <code>spark-1</code>: SPARK-4Bit GGUF mmap-loaded from local NVMe, 256K F16 KV, MTP draft</div>
+        <div class="arch"><strong>DGX Spark (Tailscale, port 8080)</strong>LiteLLM routes <code>hy4-flash</code> to llama.cpp (Tencent Spark patch, CUDA GB10) on the DGX Spark: SPARK-4Bit GGUF mmap-loaded from local NVMe, 256K F16 KV, MTP draft</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>
     </div>
 
@@ -358,24 +357,36 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
           if (b) { b.className = 'badge badge-down'; b.textContent = 'Offline'; }
         }
 
-        const unslothU = d.unsloth_studio_url;
-        if (unslothU && unslothU.startsWith('http')) {
-          const unslothUrlEl = document.getElementById('unsloth-url');
-          if (unslothUrlEl) unslothUrlEl.href = unslothU;
-          const textEl = document.getElementById('unsloth-text');
-          if (textEl) textEl.textContent = unslothU;
-          checkUnsloth(unslothU);
-        } else {
-          const b = document.getElementById('unsloth-badge');
-          if (b) { b.className = 'badge badge-down'; b.textContent = 'Offline'; }
-        }
+        populateChatModels(d);
       } catch(e) {
         console.error(e);
         const b = document.getElementById('llm-badge');
         if (b) { b.className = 'badge badge-down'; b.textContent = 'Offline'; }
-        const ub = document.getElementById('unsloth-badge');
-        if (ub) { ub.className = 'badge badge-down'; ub.textContent = 'Offline'; }
       }
+    }
+
+    function populateChatModels(d){
+      const sel = document.getElementById('chat-model');
+      if (!sel || !d || !d.models) return;
+      const audioSet = new Set(d.audio_models || []);
+      const names = Object.keys(d.models).filter(m => !audioSet.has(m) && !m.includes('bge-') && !m.startsWith('claude-'));
+      if (!names.length) return;
+      const preferred = 'qwen4-35b';
+      names.sort((a, b) => (a === preferred ? -1 : b === preferred ? 1 : a.localeCompare(b)));
+      sel.innerHTML = '';
+      names.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        sel.appendChild(opt);
+      });
+      onModelChange();
+    }
+
+    function onModelChange(){
+      const sel = document.getElementById('chat-model');
+      const badge = document.getElementById('chat-model-badge');
+      if (sel && badge) badge.textContent = sel.value;
     }
 
     async function checkLiteLLM(u){
@@ -416,37 +427,63 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
       }
     }
 
-    async function checkUnsloth(u){
-      const b = document.getElementById('unsloth-badge');
-      if (!b) return;
-      b.className = 'badge badge-unk';
-      b.textContent = 'Checking...';
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+    async function pingModels(){
+      const keyInput = document.getElementById('chat-key');
+      const statusEl = document.getElementById('chat-status');
+      const timerEl = document.getElementById('chat-timer');
+      const usageEl = document.getElementById('chat-usage');
+      const errorEl = document.getElementById('chat-error');
+      const outputEl = document.getElementById('chat-output');
+      const apiKey = keyInput ? keyInput.value.trim() : '';
+      if (!apiKey) {
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Please enter your LiteLLM API Key (held in memory only).';
+        return;
+      }
+      errorEl.style.display = 'none';
+      statusEl.textContent = 'Pinging...';
+      usageEl.textContent = '';
+      const t0 = performance.now();
+      const litellmUrl = (currentEndpoints && currentEndpoints.litellm_proxy && currentEndpoints.litellm_proxy.url)
+        || (currentEndpoints && currentEndpoints.anthropic_base_url)
+        || document.getElementById('llm-text').textContent.trim();
       try {
-        if (!u || !u.startsWith('http')) { throw new Error('no url'); }
-        const res = await fetch(u.replace(/\/+$/, '') + '/api/health', { signal: controller.signal });
-        if (res.status !== 200) {
-          b.className = 'badge badge-down';
-          b.textContent = 'Down (HTTP ' + res.status + ')';
+        const res = await fetch(litellmUrl.replace(/\/+$/, '') + '/v1/models', {
+          headers: { 'Authorization': 'Bearer ' + apiKey }
+        });
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        timerEl.textContent = elapsed + 's';
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          statusEl.textContent = 'HTTP ' + res.status;
+          errorEl.style.display = 'block';
+          errorEl.textContent = 'HTTP ' + res.status + (data && data.error && data.error.message ? ': ' + data.error.message : '');
+          outputEl.textContent = 'Failed to list /v1/models.';
           return;
         }
-        let data = null;
-        try {
-          data = await res.json();
-        } catch (_) {}
-        if (data && data.status === 'healthy' && String(data.service || '').includes('Unsloth')) {
-          b.className = 'badge badge-live';
-          b.textContent = 'Live';
-        } else {
-          b.className = 'badge badge-down';
-          b.textContent = 'Unhealthy';
+        const ids = (data && Array.isArray(data.data) ? data.data.map(x => x.id) : []);
+        statusEl.textContent = 'Connected (' + ids.length + ' models)';
+        outputEl.textContent = 'Live /v1/models (' + ids.length + '):\n' + ids.join('\n');
+        const sel = document.getElementById('chat-model');
+        if (sel && ids.length) {
+          const prev = sel.value;
+          const chatIds = ids.filter(m => !m.includes('whisper') && !m.includes('bge-'));
+          if (chatIds.length) {
+            sel.innerHTML = '';
+            chatIds.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m;
+              opt.textContent = m;
+              sel.appendChild(opt);
+            });
+            if (chatIds.includes(prev)) sel.value = prev;
+            onModelChange();
+          }
         }
-      } catch (e) {
-        b.className = 'badge badge-down';
-        b.textContent = 'Offline';
-      } finally {
-        clearTimeout(timeoutId);
+      } catch (err) {
+        statusEl.textContent = 'Error';
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Network or CORS error: ' + err.message;
       }
     }
 
@@ -496,9 +533,12 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         return;
       }
 
+      const modelSel = document.getElementById('chat-model');
+      const selectedModel = (modelSel && modelSel.value) || 'qwen4-35b';
+
       errorEl.style.display = 'none';
       errorEl.textContent = '';
-      outputEl.textContent = 'Sending request to qwen4-35b...';
+      outputEl.textContent = 'Sending request to ' + selectedModel + '...';
       statusEl.textContent = 'Pending...';
       usageEl.textContent = '';
 
@@ -522,21 +562,23 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
       const targetUrl = litellmUrl.replace(/\/+$/, '') + '/v1/chat/completions';
 
       try {
+        const payload = {
+          model: selectedModel,
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+          max_tokens: selectedModel === 'qwen4-35b' ? 512 : 1024
+        };
+        if (selectedModel === 'qwen4-35b') {
+          payload.reasoning_effort = 'none';
+          payload.chat_template_kwargs = { enable_thinking: false };
+        }
         const res = await fetch(targetUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + apiKey
           },
-          body: JSON.stringify({
-            model: 'qwen4-35b',
-            messages: [{ role: 'user', content: prompt }],
-            stream: false,
-            max_tokens: 512,
-            reasoning_effort: 'none',
-            // qwen4-35b is a thinking model; without this the 512-token budget goes to reasoning
-            chat_template_kwargs: { enable_thinking: false }
-          }),
+          body: JSON.stringify(payload),
           signal: currentChatController.signal
         });
 
@@ -584,9 +626,12 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         const choice = data.choices && data.choices[0];
         const msg = choice && choice.message;
         const content = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
+        const reasoning = msg && typeof msg.reasoning_content === 'string' ? msg.reasoning_content.trim() : '';
 
         if (content.length > 0) {
           outputEl.textContent = msg.content;
+        } else if (reasoning.length > 0) {
+          outputEl.textContent = '[Reasoning only; increase max_tokens for final answer]\n\n' + reasoning;
         } else {
           const finishReason = (choice && choice.finish_reason) || 'unspecified';
           outputEl.textContent = '[No text completion returned; finish_reason: ' + finishReason + ']';

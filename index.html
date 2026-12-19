@@ -1,16 +1,250 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="black">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offline Model Company</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem}a{display:block;margin:.4rem 0}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Model Company — offline.sg</title>
+  <meta name="description" content="Offline Model Company — private AI on a box in your office. S$1,000/month for 12 months, then you own your hardware.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<h1>Offline Model Company</h1>
-<a href="/llm/">/llm: endpoints and status</a>
-<a href="/maps/">/maps: Singapore 3D map</a>
-<a href="/models/v1/models">/models: OpenAI-compatible API (key required)</a>
-<a href="/unsloth">/unsloth: Unsloth Studio (login required)</a>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path" aria-live="polite">
+        <span class="r-host">offline.sg</span> <span class="r-dir">/</span><span class="r-file" id="active-path">README</span>
+      </div>
+      <div class="mode-group" role="group" aria-label="Display theme">
+        <button type="button" class="mode-btn active" data-set-theme="black">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue">blue</button>
+        <button type="button" class="mode-btn" data-set-theme="ubuntu">ubuntu</button>
+      </div>
+    </header>
+
+    <main class="ranger-main">
+      <aside class="col-parent" aria-label="Site root">
+        <span class="parent-entry">offline.sg</span>
+      </aside>
+
+      <nav class="col-list" id="file-list" aria-label="Site sections and routes">
+        <button type="button" class="list-item is-file active" data-target="readme" data-path="README">
+          <span class="item-name">README</span>
+          <span class="item-meta meta-amber">overview</span>
+        </button>
+
+        <div class="list-sep" aria-hidden="true"></div>
+
+        <a class="list-item is-dir" href="/llm/" data-target="llm" data-path="llm/">
+          <span class="item-name">llm/</span>
+          <span class="item-meta meta-dir">hub</span>
+        </a>
+        <button type="button" class="list-item is-api" data-target="models" data-path="models/v1">
+          <span class="item-name">models/v1</span>
+          <span class="item-meta meta-api">api</span>
+        </button>
+        <a class="list-item is-dir" href="/uncaged/" data-target="uncaged" data-path="uncaged/">
+          <span class="item-name">uncaged/</span>
+          <span class="item-meta meta-violet">2x spark</span>
+        </a>
+        <a class="list-item is-dir" href="/maps/" data-target="maps" data-path="maps/">
+          <span class="item-name">maps/</span>
+          <span class="item-meta meta-green">demo</span>
+        </a>
+
+        <div class="list-sep" aria-hidden="true"></div>
+
+        <button type="button" class="list-item is-file" data-target="why-local" data-path="why-local">
+          <span class="item-name">why-local</span>
+          <span class="item-meta meta-violet">notes</span>
+        </button>
+        <button type="button" class="list-item is-file" data-target="applications" data-path="applications">
+          <span class="item-name">applications</span>
+          <span class="item-meta meta-orange">apps</span>
+        </button>
+        <button type="button" class="list-item is-file" data-target="pricing" data-path="pricing">
+          <span class="item-name">pricing</span>
+          <span class="item-meta meta-green">sgd</span>
+        </button>
+        <button type="button" class="list-item is-file" data-target="security" data-path="security">
+          <span class="item-name">security</span>
+          <span class="item-meta meta-amber">controls</span>
+        </button>
+        <button type="button" class="list-item is-file" data-target="whoami" data-path="whoami">
+          <span class="item-name">whoami</span>
+          <span class="item-meta meta-api">sg</span>
+        </button>
+      </nav>
+
+      <section class="col-preview" aria-label="Selected content">
+        <article class="preview-panel active" id="panel-readme">
+          <p class="p-line"><span class="p-ok">[  OK  ]</span>  <span class="p-dim">offline.sg ready.</span></p>
+          <div class="p-gap"></div>
+          <p class="p-line p-head">OFFLINE MODEL COMPANY <span class="p-orange">(Singapore)</span></p>
+          <p class="p-line p-sub">Private AI on a box in your office.</p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-green">rent-to-own</span><span class="kv-v"><span class="p-ok">S$1,000/month for 12 months.</span></span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">ownership</span><span class="kv-v">You own your hardware afterwards.</span></div>
+          <div class="kv-row"><span class="kv-k k-amber">data</span><span class="kv-v">Offline model service. We return all your data.</span></div>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k"><a class="t-link" href="/llm/">/llm/</a></span><span class="kv-v">Models, benchmarks &amp; status</span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">api</span><span class="kv-v"><span class="endpoint-plain">https://offline.sg/models/v1</span></span></div>
+          <div class="kv-row"><span class="kv-k"><a class="t-link" href="/uncaged/">/uncaged/</a></span><span class="kv-v">Abliterated V4.1 on <span class="p-violet">2x DGX Sparks</span></span></div>
+          <div class="kv-row"><span class="kv-k"><a class="t-link" href="/maps/">/maps/</a></span><span class="kv-v">Singapore bus charter demo</span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-llm">
+          <p class="p-line p-head"><a class="t-link" href="/llm/">/llm/</a></p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-amber">benchmarks &amp; status</span><span class="kv-v">Measured tok/s and hourly uptime snapshots from our local rigs (7900 XTX + DGX Spark).</span></div>
+          <div class="kv-row"><span class="kv-k k-green">endpoint &amp; test chat</span><span class="kv-v">Setup details and an in-browser connectivity test (API key stays in memory).</span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-models">
+          <p class="p-line p-head">models/v1</p>
+          <div class="p-gap"></div>
+          <p class="p-line"><span class="endpoint-plain">https://offline.sg/models/v1</span> <span class="p-dim">(OpenAI-compatible API, key required)</span></p>
+          <div class="p-gap"></div>
+          <p class="p-line"><span class="p-violet">export</span> <span class="p-warn">OPENAI_BASE_URL</span>=<span class="p-ok">"https://offline.sg/models/v1"</span></p>
+          <p class="p-line"><span class="p-violet">export</span> <span class="p-warn">OPENAI_API_KEY</span>=<span class="p-ok">"&lt;your-api-key&gt;"</span></p>
+        </article>
+
+        <article class="preview-panel" id="panel-uncaged">
+          <p class="p-line p-head"><a class="t-link" href="/uncaged/">/uncaged/</a></p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-violet">model</span><span class="kv-v">Abliterated V4.1</span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">hardware</span><span class="kv-v">2x NVIDIA DGX Spark (256 GB unified) &mdash; <span class="p-warn">provisioning</span></span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-maps">
+          <p class="p-line p-head"><a class="t-link" href="/maps/">/maps/</a></p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-green">bus charter demo</span><span class="kv-v">3D Singapore map with instant 13/23/45-seater SGD route quotes.</span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">handoff</span><span class="kv-v">WhatsApp &amp; email booking summary without touching live dispatch.</span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-why-local">
+          <p class="p-line p-head">Why Local</p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-green">continuity</span><span class="kv-v">Cloud providers retire models and change behavior silently. On your own box, the model stays pinned until you choose to upgrade.</span></div>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-cyan">no lock-in</span><span class="kv-v">No per-seat cloud bills or API price hikes. One flat rate buys your hardware in 12 months, then support is optional.</span></div>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-amber">independence</span><span class="kv-v">You draft your own emails without leaking your data.</span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-applications">
+          <p class="p-line p-head">applications/</p>
+          <div class="p-gap"></div>
+          <div class="ls-apps">
+            <span class="app-green">clinics/</span>
+            <span class="app-amber">law/</span>
+            <span class="app-violet">engineering/</span>
+            <a class="t-link" href="/maps/">bus-charter/</a>
+          </div>
+        </article>
+
+        <article class="preview-panel" id="panel-pricing">
+          <p class="price-giant">S$1,000 / month<br>for 12 months</p>
+          <p class="price-sub">No more money. You will own your hardware afterwards.</p>
+          <p class="price-credit">Eligible for Singapore&rsquo;s <a class="t-link" href="https://www.iras.gov.sg/schemes/disbursement-schemes/enterprise-innovation-scheme-(eis)#6--adoption-of-ai" target="_blank" rel="noopener noreferrer">IRAS EIS 400% AI tax deduction (YA 2027&ndash;2028)</a> &mdash; first S$50,000/YA on qualifying AI software &amp; services.</p>
+        </article>
+
+        <article class="preview-panel" id="panel-security">
+          <p class="sec-point accent">This is an offline model service.</p>
+          <p class="sec-point">We will return all your data to you.</p>
+        </article>
+
+        <article class="preview-panel" id="panel-whoami">
+          <p class="p-line p-head">whoami</p>
+          <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k k-amber">company</span><span class="kv-v">Offline Model Company</span></div>
+          <div class="kv-row"><span class="kv-k k-orange">country</span><span class="kv-v">Singapore</span></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="ranger-status" aria-label="Status">
+      <div class="st-left">
+        <span class="st-ok">[ OK ]</span>
+        <span>Offline Model Company &middot; Singapore</span>
+      </div>
+      <div class="st-right">
+        <span class="st-accent" id="st-index">1/10</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const modeBtns = document.querySelectorAll('[data-set-theme]');
+      const items = Array.from(document.querySelectorAll('#file-list .list-item'));
+      const panels = Array.from(document.querySelectorAll('.preview-panel'));
+      const activePath = document.getElementById('active-path');
+      const stIndex = document.getElementById('st-index');
+      let currentIdx = 0;
+
+      function setTheme(mode) {
+        const valid = mode === 'blue' || mode === 'ubuntu' ? mode : 'black';
+        root.setAttribute('data-theme', valid);
+        modeBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-set-theme') === valid);
+        });
+      }
+
+      modeBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          setTheme(b.getAttribute('data-set-theme'));
+        });
+      });
+
+      function selectIndex(idx) {
+        if (idx < 0 || idx >= items.length) return;
+        currentIdx = idx;
+        const item = items[idx];
+        const target = item.getAttribute('data-target');
+
+        items.forEach(function (el, i) {
+          el.classList.toggle('active', i === idx);
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle('active', p.id === 'panel-' + target);
+        });
+
+        if (activePath) activePath.textContent = item.getAttribute('data-path') || target;
+        if (stIndex) stIndex.textContent = (idx + 1) + '/' + items.length;
+      }
+
+      items.forEach(function (item, idx) {
+        item.addEventListener('mouseenter', function () {
+          selectIndex(idx);
+        });
+        item.addEventListener('focus', function () {
+          selectIndex(idx);
+        });
+        if (item.tagName === 'BUTTON') {
+          item.addEventListener('click', function () {
+            selectIndex(idx);
+          });
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+          e.preventDefault();
+          selectIndex((currentIdx + 1) % items.length);
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+          e.preventDefault();
+          selectIndex((currentIdx - 1 + items.length) % items.length);
+        } else if (e.key === 'Enter') {
+          const cur = items[currentIdx];
+          if (cur && cur.tagName === 'A') {
+            window.location.href = cur.getAttribute('href');
+          }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
