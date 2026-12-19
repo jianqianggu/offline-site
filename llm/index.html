@@ -51,11 +51,17 @@
         .bench-table th{border-bottom:1px solid var(--border);text-align:left;padding:0.45rem 0.6rem;color:var(--muted);font-weight:600}
         .bench-table td{padding:0.45rem 0.6rem;border-bottom:1px solid rgba(51,65,85,.4)}
         .footnote{color:#64748b;font-size:0.7rem;line-height:1.45;margin-bottom:0.35rem}
+        .chat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem;margin-bottom:0.6rem}
+        @media(max-width:650px){
+            body,.card{padding:0.8rem;overflow-wrap:anywhere}
+            .chat-fields,.model-list{grid-template-columns:minmax(0,1fr)}
+            .chat-input,.chat-textarea{font-size:1rem}
+        }
     </style>
 </head>
 <body>
     <h1>LLM Endpoints Hub</h1>
-    <p class="sub">LiteLLM Proxy + llama.cpp on RX 7900 XTX GPU Server</p>
+    <p class="sub">LiteLLM with Strata and llama.cpp on the RX 7900 XTX</p>
 
     <!-- LiteLLM Gateway Card -->
     <div class="card">
@@ -67,17 +73,17 @@
 
         <!-- Inline Chat & Connectivity Panel -->
         <div style="background:#0b1120;border:1px solid #1e293b;border-radius:0.5rem;padding:1.25rem;margin:1rem 0">
-            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test Chat &amp; Connectivity <span id="chat-model-badge" class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen4-35b</span></h2>
+            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test Chat &amp; Connectivity <span id="chat-model-badge" class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen3.8-flash-next</span></h2>
             <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.75rem;line-height:1.4">
                 Interactive connectivity test for any configured chat model via <code>https://offline.sg/models/v1</code>.
                 API key is kept strictly in browser session memory and never persisted to localStorage or external trackers.
                 Use your LiteLLM API key to test connectivity directly from the browser.
             </p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem">
+            <div class="chat-fields">
                 <div>
                     <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-model">Model</label>
                     <select id="chat-model" class="chat-input" onchange="onModelChange()">
-                        <option value="qwen4-35b">qwen4-35b</option>
+                        <option value="qwen3.8-flash-next">qwen3.8-flash-next</option>
                     </select>
                 </div>
                 <div>
@@ -107,8 +113,13 @@
         <h3>Local 7900 XTX Models</h3>
         <div class="model-list">
             <div class="model-item">
+                <strong id="m-strata">qwen3.8-flash-next</strong>
+                <span>Qwen3.8 Flash Next • IQ3_S • 128K context (131072) <span class="tag tag-local">Strata HIP</span><span class="tag" style="background:#0c4a6e;color:#7dd3fc">default</span></span>
+                <button class="copy-btn" onclick="copyModel('qwen3.8-flash-next')">Copy</button>
+            </div>
+            <div class="model-item">
                 <strong id="m-qwen4">qwen4-35b</strong>
-                <span>Qwen4 35B MoE (3B active) + 20.5B engram • UD-IQ4_XS • 256K context (262144) • engram table on SSD • 71.2 tok/s decode • 3083.1 tok/s prefill (4.4K-tok) <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp b13024</span><span class="tag" style="background:#0c4a6e;color:#7dd3fc">standby</span><span class="tag" style="background:#14532d;color:#86efac">qualified 71.2 tok/s</span></span>
+                <span>Qwen4 35B MoE (3B active) + 20.5B engram • UD-IQ4_XS • 256K context (262144) • engram table on SSD • 71.2 tok/s decode • 3083.1 tok/s prefill (4.4K-tok) <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp b13024</span><span class="tag" style="background:#14532d;color:#86efac">qualified 71.2 tok/s</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen4-35b')">Copy</button>
             </div>
             <div class="model-item">
@@ -151,7 +162,7 @@
         <!-- Verified Benchmarks Table -->
         <h3>Verified Benchmarks (Local Chat Models)</h3>
         <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            Qualification gate: strictly &gt;20 generated tokens/second (factual static runs on RX 7900 XTX; Inkling 2 Mini verified 2026-12-01 on llama.cpp b12858). Switch-ready measures managed backend activation time from cold stop. All 7 local chat models qualified (qwen4-35b verified 2026-12-06 on llama.cpp b13024).
+            Qualification gate: strictly &gt;20 generated tokens/second (factual static runs on RX 7900 XTX; Inkling 2 Mini verified 2026-12-01 on llama.cpp b12858). Switch-ready measures managed backend activation time from cold stop. All 7 llama.cpp chat models in this table qualified (qwen4-35b verified 2026-12-06 on llama.cpp b13024).
         </p>
         <div style="overflow-x:auto">
             <table class="bench-table">
@@ -281,7 +292,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
                 • <strong>Streaming Support</strong> · Server-sent events are available through <code>https://offline.sg/models/v1</code>, LAN and Tailscale.
             </p>
             <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Standby Model:</strong> <code>qwen4-35b</code> (Qwen4-35B-A3B UD-IQ4_XS on llama.cpp b13024) is the default resident model and starts with the host.
+                • <strong>Startup model</strong> · The XTX loads <code>qwen3.8-flash-next</code> on Strata at startup. Selecting another local model switches the GPU to that model.
             </p>
             <p style="color:var(--muted)">
                 • <strong>Engram SSD Offload:</strong> Qwen4's 20.5B-parameter per-layer n-gram (engram) table (<code>per_layer_token_embd</code>, IQ4_NL, 11.5 GB) is kept on the NVMe SSD and read lazily (<code>--lazy-mode on</code>): only the rows a prompt hashes to are paged in, as reclaimable page cache, so the table uses no VRAM and no pinned system RAM.
@@ -293,7 +304,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
     <div class="card">
         <h2>Architecture</h2>
         <div class="arch"><strong>LiteLLM Proxy (port 8000)</strong>Auth via <code>master_key</code> • Anthropic + OpenAI endpoints • Routes to local and cloud backends</div>
-        <div class="arch"><strong>llama-backend &amp; proxy (ports 8080/8081)</strong>Standalone llama.cpp (ROCm / HIP) for local GGUF models; standby <code>qwen4-35b</code> on b13024 with engram table lazy-read from NVMe (Qwen 4/3.8/3.6, Inkling 2 Mini, Fara 1.5)</div>
+        <div class="arch"><strong>XTX model router (port 8082)</strong>Strata (8090) serves <code>qwen3.8-flash-next</code> IQ3_S. The other local chat models run on llama.cpp (8081).</div>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
         <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
         <div class="arch"><strong>2 × DGX Spark</strong>LiteLLM routes <code>DeepSeek V4.1 Flash Abliterated</code> to TensorFold running across two GB10 GPUs.</div>
@@ -316,7 +327,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
     <script src="./test-chat.js"></script>
     <script>
     let currentChatController = null;
-
+    let hasKeyCatalog = false;
 
     async function load(){
       try {
@@ -339,7 +350,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
           if (b) { b.className = 'badge badge-down'; b.textContent = 'Offline'; }
         }
 
-        populateChatModels(d);
+        if (!hasKeyCatalog) populateChatModels(d);
       } catch(e) {
         console.error(e);
         const b = document.getElementById('llm-badge');
@@ -353,7 +364,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
       const audioSet = new Set(d.audio_models || []);
       const names = Object.keys(d.models).filter(m => !audioSet.has(m) && !m.includes('bge-') && !m.startsWith('claude-'));
       if (!names.length) return;
-      const preferred = 'qwen4-35b';
+      const preferred = sel.value;
       names.sort((a, b) => (a === preferred ? -1 : b === preferred ? 1 : a.localeCompare(b)));
       sel.innerHTML = '';
       names.forEach(m => {
@@ -449,6 +460,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         outputEl.textContent = 'Available models (' + ids.length + '):\n' + ids.join('\n');
         const sel = document.getElementById('chat-model');
         if (sel && ids.length) {
+          hasKeyCatalog = true;
           const prev = sel.value;
           const chatIds = ids.filter(m => !m.includes('whisper') && !m.includes('bge-'));
           if (chatIds.length) {
