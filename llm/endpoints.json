@@ -6,7 +6,7 @@
   },
   "unsloth_studio_url": "https://unsloth.offline.sg",
   "models": {
-    "deepseek-v4.1-flash-spark": "openai/DeepSeek-V4.1-Flash-1214",
+    "DeepSeek V4.1 Flash Abliterated": "openai/DeepSeek-V4.1-Flash-1214-Abliterated",
     "grok-4.7-xhigh": "openai/grok-4.7-xhigh",
     "grok-4.7": "openai/grok-4.7-xhigh",
     "composer2.5": "openai/composer-2.5",
@@ -162,7 +162,7 @@
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-15T06:34:04.594934+00:00",
+  "updated_at": "2026-12-19T14:07:32.418920+00:00",
   "cursor_models": [
     "grok-4.7-xhigh",
     "grok-4.7",
