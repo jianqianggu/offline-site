@@ -250,14 +250,15 @@
         </p>
         <div class="model-list">
             <div class="model-item"><strong id="m-dsflash">deepseek-v4.1-flash</strong><span>DeepSeek V4.1 Flash (2026-10-17) &bull; 1M context (1,000,000) &bull; 384K max output &bull; tools &bull; reasoning (<code>reasoning_effort</code> low/high/max) <span class="tag tag-vision">vision</span> <span class="tag" style="background:#1e3a8a;color:#93c5fd">opencode go</span></span><button class="copy-btn" onclick="copyModel('deepseek-v4.1-flash')">Copy</button></div>
+            <div class="model-item"><strong id="m-hy4flash">hy4-flash</strong><span>Tencent Hy4-flash &bull; OpenCode Go</span><button class="copy-btn" onclick="copyModel('hy4-flash')">Copy</button></div>
         </div>
 
         <h3>DGX Spark Models</h3>
         <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            Served from the DGX Spark (GB10, 128 GB unified memory) over Tailscale by llama.cpp with Tencent's Spark patch (<code>llama-hy4-flash.service</code>), routed by LiteLLM. One request at a time; the model reasons before answering, so leave room in <code>max_tokens</code>.
+            <a href="/uncaged/">Solve today's Python challenge</a> for a six-hour API key scoped to this model.
         </p>
         <div class="model-list">
-            <div class="model-item"><strong id="m-hy4flash">hy4-flash</strong><span>Tencent Hy4-flash (222B MoE, SPARK-4Bit NVFP4) &bull; 256K context (262,144) &bull; reasoning &bull; MTP speculative decoding &bull; ~31 tok/s decode, ~700 tok/s prefill (full 260K-token prompt: 438 tok/s, ~10 min) &bull; text only <span class="tag" style="background:#3b0764;color:#d8b4fe">dgx spark</span><span class="tag" style="background:#14532d;color:#86efac">verified 2026-12-10</span></span><button class="copy-btn" onclick="copyModel('hy4-flash')">Copy</button></div>
+            <div class="model-item"><strong id="m-uncaged">DeepSeek V4.1 Flash Abliterated</strong><span>Community build &bull; text only &bull; 2 × NVIDIA DGX Spark</span><button class="copy-btn" onclick="copyModel('DeepSeek V4.1 Flash Abliterated')">Copy</button></div>
         </div>
 
         <h3>Whisper Audio</h3>
@@ -312,7 +313,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
         <div class="arch"><strong>cursor-api-proxy (port 8765)</strong>Cursor CLI → OpenAI-compatible API bridge (Grok, Composer)</div>
         <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
-        <div class="arch"><strong>DGX Spark (Tailscale, port 8080)</strong>LiteLLM routes <code>hy4-flash</code> to llama.cpp (Tencent Spark patch, CUDA GB10) on the DGX Spark: SPARK-4Bit GGUF mmap-loaded from local NVMe, 256K F16 KV, MTP draft</div>
+        <div class="arch"><strong>2 × DGX Spark</strong>LiteLLM routes <code>DeepSeek V4.1 Flash Abliterated</code> to TensorFold running across two GB10 GPUs.</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>
     </div>
 

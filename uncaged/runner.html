@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/pyodide/v314.0.8/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v314.0.8/full/; base-uri 'none'; form-action 'none'">
+<title>Uncaged Python sandbox</title></head><body>
+<script type="text/plain" id="python">
+from collections import deque, Counter, defaultdict
+import json
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def to_list(x):
+    if x is None:
+        return []
+    if not isinstance(x, TreeNode):
+        return list(x)
+    result = []
+    nodes = deque([x])
+    while nodes:
+        node = nodes.popleft()
+        if node is None:
+            result.append(None)
+        else:
+            result.append(node.val)
+            nodes.extend([node.left, node.right])
+    while result and result[-1] is None:
+        result.pop()
+    return result
+
+def to_queue(x):
+    return deque(to_list(x))
+
+def to_tree(x):
+    values = to_queue(x)
+    if not values or values[0] is None:
+        return None
+    root = TreeNode(values.popleft())
+    parents = deque([root])
+    while parents and values:
+        parent = parents.popleft()
+        for field in ('left', 'right'):
+            if not values:
+                break
+            val = values.popleft()
+            if val is not None:
+                child = TreeNode(val)
+                setattr(parent, field, child)
+                parents.append(child)
+    return root
+
+def evaluate(source, kind, cases):
+    namespace = {k: globals()[k] for k in ('TreeNode', 'deque', 'Counter', 'defaultdict',
+                                          'to_queue', 'to_tree', 'to_list')}
+    exec(compile(source, 'solve.py', 'exec'), namespace)
+    if not callable(namespace.get('solve')):
+        raise ValueError('Define a function named solve.')
+    convert = {'root': to_tree, 'queue': to_queue, 'nums': to_list}[kind]
+    answers = []
+    for case in json.loads(cases):
+        result = namespace['solve'](convert(case))
+        if type(result) is list:
+            if len(result) > 40 or not all(type(x) is int for x in result):
+                raise ValueError('Return a list of at most 40 integers.')
+        elif type(result) is not int:
+            raise ValueError('Return an integer or list of integers from solve.')
+        answers.append(result)
+    return json.dumps(answers, allow_nan=False)
+</script>
+<script>
+// An opaque-origin sandbox launches a fresh worker and receives only the
+// function text and its inputs. The API token never enters either context.
+async function boot() {
+  const base = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+  try {
+    const {loadPyodide} = await import(base + 'pyodide.mjs');
+    const py = await loadPyodide({indexURL: base, stdout() {}, stderr() {}});
+    self.onmessage = ({data}) => {
+      try {
+        py.runPython(data.helpers);
+        const evaluate = py.globals.get('evaluate');
+        const answers = JSON.parse(evaluate(data.code, data.kind, JSON.stringify(data.cases)));
+        self.postMessage({answers});
+      } catch (err) {
+        const msg = String(err).trim().split('\n');
+        const line = msg.filter(x => x.includes('solve.py')).pop();
+        self.postMessage({error: ((line || '').trim() + ' ' + msg.pop()).trim().slice(0, 230)});
+      }
+    };
+    self.postMessage({ready: true});
+  } catch (e) {
+    self.postMessage({error: 'Python could not load. Check your connection and try again.'});
+  }
+}
+let worker, id, timer;
+function finish(payload) {
+  clearTimeout(timer);
+  if (worker) worker.terminate();
+  worker = null;
+  parent.postMessage({id, ...payload}, '*');
+}
+window.addEventListener('message', event => {
+  if (event.source !== parent || !event.data || !event.data.id || worker) return;
+  id = event.data.id;
+  const data = event.data;
+  const url = URL.createObjectURL(new Blob(['(' + boot.toString() + ')()'], {type:'text/javascript'}));
+  worker = new Worker(url);
+  worker.onerror = () => finish({error:'Could not start the Python worker.'});
+  timer = setTimeout(() => finish({error:'Python took too long to load. Try again.'}), 45000);
+  worker.onmessage = ({data: result}) => {
+    if (result.ready) {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish({error:'Time limit reached. Check your loops.'}), 3000);
+      worker.postMessage({code:data.code, kind:data.kind, cases:data.cases,
+                          helpers:document.getElementById('python').textContent});
+    } else {
+      URL.revokeObjectURL(url);
+      finish({answers:result.answers, error:result.error});
+    }
+  };
+});
+</script>
+</body></html>

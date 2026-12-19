@@ -3,7 +3,7 @@
 GitHub Pages source for https://offline.sg.
 
 - `/` is the Offline Model Company terminal console (`index.html`, `styles.css`, `favicon.svg`, `fonts/`).
-- `/uncaged/` is the dual-DGX Spark page for hosting Abliterated V4.1 (`uncaged/index.html`).
+- `/uncaged/` offers six hours of DeepSeek V4.1 Flash Abliterated API access for solving a daily Python challenge. Python runs in a sandboxed browser worker. The separate pass service at `/models/uncaged/` grades answers, reports live decode speed and issues model-scoped keys.
 - `/maps/` is pulled at build time from [jianqianggu/singapore-3d-map](https://github.com/jianqianggu/singapore-3d-map).
 - `/llm/` is the LLM endpoints and status page. `llm/endpoints.json` and `llm/status.html`
   are regenerated on the GPU server by `~/.config/litellm/update_gh_pages.py`
