@@ -4,7 +4,6 @@
   "litellm_proxy": {
     "url": "https://offline.sg/models"
   },
-  "unsloth_studio_url": "https://unsloth.offline.sg",
   "models": {
     "DeepSeek V4.1 Flash Abliterated": "openai/DeepSeek-V4.1-Flash-1214-Abliterated",
     "grok-4.7-xhigh": "openai/grok-4.7-xhigh",
@@ -32,11 +31,10 @@
     "claude-3-opus-20240229": "openai/Qwen3.5-4B-UD-Q4_K_XL.gguf"
   },
   "architecture": {
-    "host": "jianq-7900xtx",
+    "host": "gpu-rig",
     "litellm": {
       "service": "litellm-proxy.service",
       "port": 8000,
-      "config": "/home/jianqianggu/.config/litellm/config.yaml",
       "version": "1.95.0",
       "anthropic": "/v1/messages",
       "openai": "/v1/chat/completions"
@@ -64,12 +62,8 @@
       "role": "Embeddings (bge-small-en-v1.5-f16)"
     },
     "tunnel": {
-      "service": "offline-tunnel.service (named Cloudflare Tunnel: offline.sg/models, unsloth.offline.sg)",
+      "service": "offline-tunnel.service (named Cloudflare Tunnel: offline.sg/models)",
       "backend": "http://localhost:8000"
-    },
-    "unsloth": {
-      "service": "unsloth-studio.service",
-      "port": 8888
     },
     "whisper_server": {
       "service": "whisper-server.service",
@@ -162,7 +156,7 @@
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-19T14:07:32.418920+00:00",
+  "updated_at": "2026-12-19T14:28:20.639386+00:00",
   "cursor_models": [
     "grok-4.7-xhigh",
     "grok-4.7",
