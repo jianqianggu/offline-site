@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="./uncaged.css">
-  <script src="./uncaged.js" defer></script>
+  <script src="./uncaged.js?v=2" defer></script>
 </head>
 <body>
   <div class="term-shell">
@@ -28,7 +28,7 @@
           <h1 id="title"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 14V9a7 7 0 0 1 14 0"/><rect x="3" y="14" width="23" height="16" rx="2"/><path d="M14.5 20v5"/></svg>Uncaged</h1>
           <p class="model">DeepSeek V4.1 Flash Abliterated</p>
         </div>
-        <div class="meter" title="Per-stream decode speed measured by TensorFold">
+        <div class="meter" title="Average per stream · cached for five minutes">
           <div><strong id="speed">—</strong> tok/s</div>
           <small id="speed-state">Connecting</small>
         </div>
@@ -69,7 +69,7 @@
             <div id="result" role="status" aria-live="polite">Python runs in your browser.</div>
           </div>
         </div>
-        <div class="availability"><span id="capacity" role="status">Checking availability…</span>
+        <div class="availability"><div><span id="capacity" role="status">Checking availability…</span> · <button id="refresh" disabled>Refresh</button></div>
           <details><summary>How access works</summary>
             <p>Three passes can be in their first two hours at once. After that, a fourth solver can join. All passes last six hours. Speed varies with load.</p>
             <p>One request at a time, 6 requests and 12,000 tokens per minute. Text only. This community build can produce sensitive or inaccurate output. Keep private data out of prompts.</p>

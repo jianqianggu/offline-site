@@ -56,10 +56,19 @@ function syncScroll() {
   $('highlight').scrollLeft = editor.scrollLeft;
 }
 editor.onscroll = syncScroll;
-editor.oninput = () => {
-  highlight();
+let draftTimer, frame;
+function saveDraft() {
+  clearTimeout(draftTimer);
   if (problem) storage.save('code.' + problem.day, editor.value);
+}
+editor.oninput = () => {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(highlight);
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 400);
 };
+window.addEventListener('pagehide', saveDraft);
+editor.onblur = saveDraft;
 editor.onkeydown = e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
@@ -113,55 +122,69 @@ async function request(action, payload) {
   const data = await response.json();
   if (!response.ok) {
     if ('available' in data) seats = data;
+    if (data.error?.startsWith('New daily challenge')) {
+      await loadStatus();
+      throw new Error('New daily challenge. Your previous draft was saved.');
+    }
     throw new Error(data.error || 'Service unavailable. Please try again.');
   }
   return data;
 }
-function duration(seconds) {
-  const t = Math.max(0, Math.floor(seconds));
-  return [Math.floor(t/3600), Math.floor(t/60)%60, t%60].map(x => String(x).padStart(2,'0')).join(':');
+let loading = false;
+let expiryTimer;
+function localTime(seconds) {
+  return new Date(seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 function render() {
+  clearTimeout(expiryTimer);
   const now = Date.now() / 1000;
   if (pass && pass.expires <= now) {
     pass = null;
     storage.save('pass', null, true);
     $('token').value = '';
-    say('Your pass expired. Solve the current problem for another pass.');
+    say('Your pass expired. Refresh availability for another pass.');
   }
   $('challenge').hidden = !!pass;
   $('access').hidden = !pass;
-  if (pass) $('expiry').textContent = duration(pass.expires - now) + ' remaining';
-  const age = Math.max(0, Math.floor(now - (meter?.at || 0)));
-  const reading = online && meter?.speed && age < 300;
-  $('speed').textContent = reading ? meter.speed.toFixed(1) : '—';
-  $('speed-state').textContent = !online || meter?.state === 'offline' ? 'Unavailable' :
-    meter?.state === 'waiting' ? 'Connecting' :
-    !reading ? 'Idle' : meter.state === 'live' && age < 8 ? 'Live / stream' :
-    'Last · ' + (age < 60 ? age + 's' : Math.floor(age/60) + 'm') + ' ago';
-  $('capacity').textContent = !online ? 'Reconnecting… Your code stays here.' :
-    meter?.state === 'waiting' ? 'Checking availability…' :
-    meter?.state === 'offline' ? 'Model offline · checking again automatically' :
+  if (pass) {
+    $('expiry').textContent = 'Expires at ' + localTime(pass.expires);
+    expiryTimer = setTimeout(render, (pass.expires - now) * 1000 + 50);
+  }
+  const available = online && meter?.state !== 'offline';
+  $('speed').textContent = available && meter?.speed ? meter.speed.toFixed(1) : '—';
+  $('speed-state').textContent = !available ? 'Unavailable' :
+    !meter?.speed ? 'Idle' : meter.state === 'session' ? 'Session avg' : 'Recent avg';
+  $('capacity').textContent = loading ? 'Checking availability…' :
+    !online ? 'Connection lost' : !available ? 'Model offline' :
     seats?.available ? seats.available + (seats.available === 1 ? ' pass' : ' passes') + ' available' :
-    'Next opening in ' + duration(seats?.next - now) + ' · auto-refresh on';
+    'Next opening at ' + localTime(seats.next);
   $('test').disabled = busy || !problem;
   $('reset').disabled = busy || !problem;
-  $('submit').disabled = busy || !online || !problem || ['waiting', 'offline'].includes(meter?.state) || !seats?.available;
+  $('refresh').disabled = busy || loading;
+  $('submit').disabled = busy || loading || !available || !problem || !seats?.available;
   editor.readOnly = busy;
 }
-async function poll() {
+async function loadStatus() {
+  if (loading) return;
+  loading = true;
+  $('refresh').disabled = $('submit').disabled = true;
+  $('capacity').textContent = 'Checking availability…';
   try {
     const data = await request('status');
-    if (!busy && problem?.day !== data.problem.day) showProblem(data.problem);
+    if (problem?.day !== data.problem.day) {
+      saveDraft();
+      showProblem(data.problem);
+    }
     seats = data.seats;
     meter = data.meter;
     online = true;
   } catch {
     online = false;
-    if (!problem) $('problem-name').textContent = 'Reconnecting…';
+    if (!problem) $('problem-name').textContent = 'Could not load problem';
+  } finally {
+    loading = false;
+    render();
   }
-  render();
-  setTimeout(poll, document.hidden ? 12000 : meter?.state === 'waiting' ? 900 : 3500);
 }
 function reveal() {
   $('token').value = pass.token;
@@ -234,5 +257,5 @@ async function check(submit) {
 $('test').onclick = () => check(false);
 $('submit').onclick = () => check(true);
 if (pass) reveal();
-setInterval(render, 1000);
-poll();
+$('refresh').onclick = loadStatus;
+loadStatus();
