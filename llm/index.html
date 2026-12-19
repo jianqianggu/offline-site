@@ -31,7 +31,6 @@
         .model-item span{color:var(--muted);font-size:0.72rem}
         .tag{display:inline-block;padding:0.1rem 0.35rem;border-radius:0.25rem;font-size:0.68rem;font-family:var(--mono);margin-left:0.25rem}
         .tag-vision{color:#38bdf8;font-weight:600}
-        .tag-cursor{color:#a855f7;font-weight:600}
         .tag-local{color:#22c55e;font-weight:600}
         .tag-audio{color:#f59e0b;font-weight:600}
         .copy-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:0.1rem 0.4rem;font-size:0.68rem;border-radius:0.25rem;cursor:pointer;position:absolute;top:0.4rem;right:0.4rem}
@@ -235,15 +234,6 @@
             ‡ <strong>LAN TTFT &amp; Streaming:</strong> Real LAN backend SSE first-content TTFT: 4226 prompt tokens in 4.65s (engine prefill 4.60s); 8846 prompt tokens in 8.46s (engine prefill 8.41s). Streaming also works through <code>https://offline.sg/models/v1</code>; these timings are LAN only.
         </p>
 
-        <h3>Cursor Models</h3>
-        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            Cursor CLI bridge routes (port 8765). Only Grok and Composer are available; Cursor no longer includes third-party models.
-        </p>
-        <div class="model-list">
-            <div class="model-item"><strong id="m-grok">grok-4.7-xhigh</strong><span>Grok 4.7 xHigh <span class="tag tag-cursor">cursor</span><span class="tag" style="background:#14532d;color:#86efac">verified 2026-12-07</span></span><button class="copy-btn" onclick="copyModel('grok-4.7-xhigh')">Copy</button></div>
-            <div class="model-item"><strong id="m-composer">composer2.5</strong><span>Composer 2.5 <span class="tag tag-cursor">cursor</span><span class="tag" style="background:#14532d;color:#86efac">verified 2026-12-07</span></span><button class="copy-btn" onclick="copyModel('composer2.5')">Copy</button></div>
-        </div>
-
         <h3>OpenCode Go Models</h3>
         <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
             Cloud route through the OpenCode Go subscription (<code>opencode.ai/inference/go/openai/v1</code>). Counts against the Go plan's usage allowance; usage counts double on weekdays 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC.
@@ -311,7 +301,6 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div class="arch"><strong>LiteLLM Proxy (port 8000)</strong>Auth via <code>master_key</code> • Anthropic + OpenAI endpoints • Routes to local and cloud backends</div>
         <div class="arch"><strong>llama-backend &amp; proxy (ports 8080/8081)</strong>Standalone llama.cpp (ROCm / HIP) for local GGUF models; standby <code>qwen4-35b</code> on b13024 with engram table lazy-read from NVMe (Qwen 4/3.8/3.6, Inkling 2 Mini, Fara 1.5)</div>
         <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
-        <div class="arch"><strong>cursor-api-proxy (port 8765)</strong>Cursor CLI → OpenAI-compatible API bridge (Grok, Composer)</div>
         <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
         <div class="arch"><strong>2 × DGX Spark</strong>LiteLLM routes <code>DeepSeek V4.1 Flash Abliterated</code> to TensorFold running across two GB10 GPUs.</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>

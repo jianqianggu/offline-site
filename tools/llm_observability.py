@@ -3,6 +3,8 @@
 
 Read-only: performs GET-only health/readiness/catalog probes, never chat completions or model loads.
 """
+from contextlib import closing
+from html import escape
 import json
 import os
 import socket
@@ -37,33 +39,7 @@ LOG_PATH = Path(
 
 def load_keys() -> Dict[str, str]:
     """Load API keys from environment or config files securely."""
-    litellm_key = os.environ.get("OBS_API_KEY", "").strip()
-    cursor_key = (
-        os.environ.get("CURSOR_API_KEY", "").strip()
-        or os.environ.get("CURSOR_BRIDGE_API_KEY", "").strip()
-    )
     backend_key = ""
-
-    # Check obs.env file if keys not in env
-    obs_env = Path("~/.config/litellm/obs.env").expanduser()
-    if obs_env.is_file():
-        try:
-            for line in obs_env.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    k = k.strip()
-                    v = v.strip().strip('"').strip("'")
-                    if k == "OBS_API_KEY" and not litellm_key:
-                        litellm_key = v
-                    elif (k == "CURSOR_API_KEY" or k == "CURSOR_BRIDGE_API_KEY") and not cursor_key:
-                        cursor_key = v
-        except Exception:
-            pass
-
-    # Backend key
     bk_file = Path("~/.config/qwen35-server/api-key").expanduser()
     if bk_file.is_file():
         try:
@@ -71,13 +47,23 @@ def load_keys() -> Dict[str, str]:
         except Exception:
             pass
 
-    return {
-        "litellm": litellm_key,
-        "cursor": cursor_key,
-        "backend": backend_key,
-    }
+    return {"backend": backend_key}
+
 
 KEYS = load_keys()
+SPARK_MODEL = "DeepSeek V4.1 Flash Abliterated"
+
+
+def spark_health_url():
+    # Resolve the health endpoint on the monitor host. Never publish its address.
+    try:
+        import yaml
+        cfg = yaml.safe_load((Path.home() / ".config/litellm/config.yaml").read_bytes())
+        params = next(m["litellm_params"] for m in cfg["model_list"] if m["model_name"] == SPARK_MODEL)
+        return params["api_base"].rstrip("/").removesuffix("/v1") + "/health"
+    except Exception:  # Config may be absent or invalid during a reload.
+        return None
+
 
 SERVICES = [
     {
@@ -92,14 +78,7 @@ SERVICES = [
         "url": "http://127.0.0.1:11434/api/tags",
         "auth": None,
         "port": 11434,
-        "role": "service",
-    },
-    {
-        "name": "cursor-api-proxy",
-        "url": "http://127.0.0.1:8765/health",
-        "auth": "cursor",
-        "port": 8765,
-        "role": "service",
+        "role": "embeddings",
     },
     {
         "name": "Whisper Server",
@@ -124,6 +103,9 @@ SERVICES = [
         "role": "backend",
         "unit": "llama-backend.service",
     },
+    {"name": SPARK_MODEL, "role": "spark", "label": "2 × DGX Spark"},
+    {"name": "Uncaged", "role": "passes", "label": "Public challenge API",
+     "url": "https://offline.sg/models/uncaged/status"},
 ]
 
 def db_init():
@@ -179,7 +161,7 @@ def check_tcp(port: int, timeout: float = 3.0) -> Tuple[bool, int, str]:
 def check_http(url: str, auth_type: Optional[str] = None, timeout: float = 5.0) -> Tuple[bool, int, str, Optional[Any]]:
     """Perform read-only GET request and parse whole response JSON without truncation."""
     t0 = time.time()
-    headers = {}
+    headers = {"User-Agent": "offline.sg status monitor/1.0"}
     if auth_type and KEYS.get(auth_type):
         headers["Authorization"] = f"Bearer {KEYS[auth_type]}"
 
@@ -216,23 +198,45 @@ def get_systemd_unit_state(unit: str) -> Tuple[str, str]:
 def poll_once() -> Dict[str, Any]:
     results = {"services": [], "ts": datetime.now(timezone.utc).isoformat()}
     for svc in SERVICES:
-        tcp_ok, tcp_lat, tcp_det = check_tcp(svc["port"])
-        http_ok = False
-        http_lat = 0
-        http_det = ""
-        parsed_body = None
-        state = "down"
-        detail = tcp_det
         role = svc["role"]
-
-        if tcp_ok:
-            http_ok, http_lat, http_det, parsed_body = check_http(
-                svc["url"], svc.get("auth"), timeout=4.0
-            )
-            detail = http_det
+        port = svc.get("port")
+        remote = port is None
+        tcp_ok, tcp_lat, tcp_det = (None, 0, "") if remote else check_tcp(port)
+        http_ok, http_lat, detail, parsed_body = False, 0, tcp_det, None
+        state = "down"
+        http_det = "No response"
+        if tcp_ok or remote:
+            url = spark_health_url() if role == "spark" else svc["url"]
+            if url:
+                http_ok, http_lat, http_det, parsed_body = check_http(
+                    url, svc.get("auth"), timeout=4.0
+                )
+            detail = http_det if http_det.startswith("HTTP ") else "No response"
 
         # Evaluate exact health & standby states per contract
-        if role == "litellm":
+        if role == "spark":
+            record_ok = http_ok and isinstance(parsed_body, dict) and parsed_body.get("status") == "ok"
+            state = "ok" if record_ok else "down"
+            detail = "Inference server ready" if record_ok else "Health check failed"
+        elif role == "passes":
+            data = parsed_body if isinstance(parsed_body, dict) else {}
+            seats, problem = data.get("seats"), data.get("problem")
+            record_ok = bool(http_ok and isinstance(seats, dict) and
+                             isinstance(seats.get("available"), int) and
+                             isinstance(problem, dict) and problem.get("title"))
+            state = "ok" if record_ok else "down"
+            detail = "Daily problem available" if record_ok else "Challenge unavailable"
+        elif role == "embeddings":
+            models = parsed_body.get("models") if isinstance(parsed_body, dict) else None
+            if http_ok and isinstance(models, list):
+                names = [m.get("name") for m in models if isinstance(m, dict)]
+                record_ok = "bge-small-en-v1.5-f16.gguf:latest" in names
+                state = "ok" if record_ok else "degraded"
+                detail = "Embedding model listed" if record_ok else "Online · embedding model missing"
+            else:
+                record_ok = False
+                detail = "Model catalog unavailable"
+        elif role == "litellm":
             # HTTP 200 readiness must require actual status healthy
             if (
                 http_ok
@@ -252,7 +256,7 @@ def poll_once() -> Dict[str, Any]:
             if http_ok:
                 state = "ok"
                 if isinstance(parsed_body, dict) and parsed_body.get("loaded_model"):
-                    detail = f"active: {parsed_body.get('loaded_model')}"
+                    detail = f"Loaded {Path(str(parsed_body['loaded_model'])).name}"
                 else:
                     detail = "idle (no model loaded)"
                 record_ok = True
@@ -289,7 +293,7 @@ def poll_once() -> Dict[str, Any]:
                     detail = f"standby ({active_state}/{sub_state})"
                     record_ok = True
 
-        else:  # Standard external / local service (Ollama, cursor, whisper)
+        else:  # Whisper
             if http_ok:
                 state = "ok"
                 record_ok = True
@@ -297,92 +301,127 @@ def poll_once() -> Dict[str, Any]:
                 state = "down"
                 record_ok = False
 
+        if state == "down" and not detail.startswith("HTTP ") and role in {"litellm", "proxy", "backend", "service"}:
+            detail = "Health check failed"
         db_record(
             svc["name"],
-            "http" if tcp_ok else "tcp",
+            "http" if tcp_ok or remote else "tcp",
             record_ok,
-            http_lat if tcp_ok else tcp_lat,
+            http_lat if tcp_ok or remote else tcp_lat,
             detail,
         )
         results["services"].append({
             "name": svc["name"],
-            "port": svc["port"],
+            "port": port,
+            "label": svc["label"] if remote else f":{port}",
             "state": state,
             "tcp_ok": tcp_ok,
             "http_ok": http_ok,
-            "latency_ms": http_lat if tcp_ok else tcp_lat,
+            "latency_ms": http_lat if tcp_ok or remote else tcp_lat,
             "detail": detail,
         })
 
     log_json(results)
     return results
 
+ACTIONS = {
+    "LiteLLM Proxy": "Check proxy readiness before retrying API requests.",
+    "Ollama": "Restore the Ollama model catalog and verify the embedding route.",
+    "Whisper Server": "Check the transcription service before retrying audio uploads.",
+    "llama-proxy": "Check the local model router and its upstream connection.",
+    "llama-backend": "Check the inference process and available GPU memory.",
+    SPARK_MODEL: "Check both Spark workers and verify the inference server is ready.",
+    "Uncaged": "Check the public challenge endpoint and its connection to the pass service.",
+}
+
+
 def render_html(latest: Dict[str, Any]):
-    c = sqlite3.connect(DB_PATH)
-    rows = c.execute(
-        "SELECT ts,target,kind,ok,latency_ms FROM checks ORDER BY id DESC LIMIT 240"
-    ).fetchall()
-    c.close()
+    names = tuple(s["name"] for s in latest["services"])
+    with closing(sqlite3.connect(DB_PATH)) as c:
+        placeholders = ",".join("?" for _ in names)
+        rows = c.execute(
+            f"SELECT ts,target,kind,ok,latency_ms FROM checks WHERE target IN ({placeholders}) "
+            "ORDER BY id DESC LIMIT 240", names
+        ).fetchall()
+
+    items = []
+    for svc in latest["services"]:
+        if svc["state"] in {"down", "degraded"}:
+            name = svc["name"]
+            action = ACTIONS[name]
+            if name == "Ollama" and svc["state"] == "degraded":
+                action = "Restore bge-small-en-v1.5-f16 in Ollama and verify embeddings."
+            items.append(f'<li><strong>{escape(name)}</strong> {escape(action)}</li>')
+    actions = "<ul>" + "".join(items) + "</ul>" if items else "<p>No open items.</p>"
 
     cards = ""
     for svc in latest["services"]:
         st = svc["state"]
         cards += f'''<div class="card {st}">
-<h3>{svc["name"]}</h3>
-<div class="port">:{svc["port"]}</div>
+<h3>{escape(svc["name"])}</h3>
+<div class="port">{escape(svc["label"])}</div>
 <div class="status">{st.upper()}</div>
 <div class="lat">{svc["latency_ms"]} ms</div>
-<div class="det">{svc["detail"]}</div>
+<div class="det">{escape(svc["detail"])}</div>
 </div>'''
 
     spark = ""
     for ts, target, kind, ok, lat in reversed(rows):
-        if target.startswith("model:") or target == "Unsloth Studio":
-            continue
         cls = "g" if ok else "r"
-        spark += f'<span class="dot {cls}" title="{ts} {target} {kind} {lat}ms"></span>'
+        spark += f'<span class="dot {cls}" title="{escape(ts)} {escape(target)} {escape(kind)} {lat}ms"></span>'
 
     html = f'''<!doctype html>
-<html>
+<html lang="en">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="60">
 <title>LLM Observability</title>
 <style>
-body{{font-family:-apple-system,system-ui,sans-serif;background:#0d1117;color:#c9d1d9;margin:24px;}}
+body{{font-family:-apple-system,system-ui,sans-serif;background:#0d1117;color:#c9d1d9;max-width:1080px;margin:24px auto;padding:0 18px;}}
+a{{color:#79c0ff;}} h2{{font-size:19px;margin:24px 0 10px;}} h1{{font-size:26px;margin:20px 0 6px;}}
+.actions{{border-left:3px solid #d29922;background:#161b22;padding:12px 16px;border-radius:4px;line-height:1.5;}}
+.actions p,.actions ul{{margin:0;}} .actions ul{{padding-left:18px;}} .actions strong{{margin-right:8px;}}
+.actions.clear{{border-color:#2ea043;}}
 h1{{color:#58a6ff;}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0;}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:12px;margin:16px 0;}}
 .card{{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;}}
 .card.ok{{border-color:#2ea043;}}
-.card.standby{{border-color:#d29922;background:#18160f;}}
+.card.degraded,.card.standby{{border-color:#d29922;background:#18160f;}}
 .card.down{{border-color:#da3633;background:#1c0e0e;}}
 .card h3{{margin:0 0 4px 0;font-size:14px;}}
 .port{{color:#8b949e;font-size:12px;}}
 .status{{font-weight:bold;font-size:13px;margin:4px 0;}}
 .card.ok .status{{color:#3fb950;}}
-.card.standby .status{{color:#e3b341;}}
+.card.degraded .status,.card.standby .status{{color:#e3b341;}}
 .card.down .status{{color:#f85149;}}
 .lat{{color:#8b949e;font-size:12px;}}
-.det{{color:#6e7681;font-size:11px;word-break:break-all;}}
+.det{{color:#a4afbd;font-size:12px;overflow-wrap:anywhere;}}
 .spark{{display:flex;flex-wrap:wrap;gap:2px;margin:12px 0;}}
 .dot{{width:8px;height:18px;border-radius:2px;}}
 .dot.g{{background:#3fb950;}}
 .dot.r{{background:#f85149;}}
-.ts{{color:#6e7681;font-size:12px;margin-top:8px;}}
+.ts{{color:#a4afbd;font-size:13px;margin-top:8px;}}
 </style>
 </head>
 <body>
+<nav><a href="/llm/">Models</a> · <a href="/uncaged/">Uncaged availability and speed</a></nav>
 <h1>LLM Observability</h1>
-<div class="ts">Last check: {latest["ts"]}</div>
+<div class="ts">Checked {escape(latest["ts"][:19].replace("T", " "))} UTC</div>
+<h2>Action items</h2>
+<div class="actions{'' if items else ' clear'}">{actions}</div>
 <h2>Services</h2>
 <div class="grid">{cards}</div>
-<h2>Recent history (last 240 checks)</h2>
+<h2>Recent history · last {len(rows)} checks</h2>
+<div class="ts">Green means healthy or on standby. Red means a check needs attention.</div>
 <div class="spark">{spark}</div>
 </body>
 </html>'''
 
     HTML_PATH.parent.mkdir(parents=True, exist_ok=True)
-    HTML_PATH.write_text(html, encoding="utf-8")
+    tmp = HTML_PATH.with_suffix(".tmp")
+    tmp.write_text(html, encoding="utf-8")
+    tmp.replace(HTML_PATH)
 
 def main():
     db_init()
