@@ -109,13 +109,6 @@ SERVICES = [
         "role": "service",
     },
     {
-        "name": "Unsloth Studio",
-        "url": "http://127.0.0.1:8888/api/health",
-        "auth": None,
-        "port": 8888,
-        "role": "service",
-    },
-    {
         "name": "llama-proxy",
         "url": "http://127.0.0.1:8080/health",
         "auth": None,
@@ -296,7 +289,7 @@ def poll_once() -> Dict[str, Any]:
                     detail = f"standby ({active_state}/{sub_state})"
                     record_ok = True
 
-        else:  # Standard external / local service (Ollama, cursor, whisper, unsloth)
+        else:  # Standard external / local service (Ollama, cursor, whisper)
             if http_ok:
                 state = "ok"
                 record_ok = True
@@ -344,7 +337,7 @@ def render_html(latest: Dict[str, Any]):
 
     spark = ""
     for ts, target, kind, ok, lat in reversed(rows):
-        if target.startswith("model:"):
+        if target.startswith("model:") or target == "Unsloth Studio":
             continue
         cls = "g" if ok else "r"
         spark += f'<span class="dot {cls}" title="{ts} {target} {kind} {lat}ms"></span>'
