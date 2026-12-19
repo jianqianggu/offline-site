@@ -6,9 +6,6 @@
   },
   "models": {
     "DeepSeek V4.1 Flash Abliterated": "openai/DeepSeek-V4.1-Flash-1214-Abliterated",
-    "grok-4.7-xhigh": "openai/grok-4.7-xhigh",
-    "grok-4.7": "openai/grok-4.7-xhigh",
-    "composer2.5": "openai/composer-2.5",
     "deepseek-v4.1-flash": "openai/deepseek-v4.1-flash",
     "kimi-k3.1-pro": "openai/kimi-k3.1-pro",
     "glm-5.3": "openai/glm-5.3",
@@ -45,10 +42,9 @@
       "port": 8081,
       "proxy_port": 8080,
       "backend": "llama.cpp standalone (ROCm / HIP gfx1100)",
-      "models_dir": "/mnt/fast_models/unsloth",
       "standby_model": {
         "alias": "qwen4-35b",
-        "model": "Qwen4-35B-A3B UD-IQ4_XS (unsloth)",
+        "model": "Qwen4-35B-A3B UD-IQ4_XS",
         "llama_cpp": "b13024 ROCm",
         "context_window": 262144,
         "kv_cache": "q8_0",
@@ -81,10 +77,9 @@
         "deepseek-v4.1-flash"
       ]
     },
-    "cursor_api_proxy": {
-      "service": "cursor-api-proxy.service",
-      "port": 8765,
-      "backend": "Cursor CLI (api2.cursor.sh)"
+    "spark": {
+      "model": "DeepSeek V4.1 Flash Abliterated",
+      "backend": "TensorFold on two DGX Sparks"
     }
   },
   "benchmarks": {
@@ -156,16 +151,11 @@
     "whisper-1",
     "whisper-large-v3-turbo"
   ],
-  "updated_at": "2026-12-19T14:28:20.639386+00:00",
-  "cursor_models": [
-    "grok-4.7-xhigh",
-    "grok-4.7",
-    "composer2.5"
-  ],
+  "updated_at": "2026-12-19T14:54:01.478312+00:00",
   "opencode_models": [
     "deepseek-v4.1-flash"
   ],
   "spark_models": [
-    "hy4-flash"
+    "DeepSeek V4.1 Flash Abliterated"
   ]
 }
