@@ -6,6 +6,7 @@
   <title>Offline Model Company — offline.sg</title>
   <meta name="description" content="Offline Model Company — private AI on a box in your office. S$1,000/month for 12 months, then you own your hardware.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -191,27 +192,11 @@
 
   <script>
     (function () {
-      const root = document.documentElement;
-      const modeBtns = document.querySelectorAll('[data-set-theme]');
       const items = Array.from(document.querySelectorAll('#file-list .list-item'));
       const panels = Array.from(document.querySelectorAll('.preview-panel'));
       const activePath = document.getElementById('active-path');
       const stIndex = document.getElementById('st-index');
       let currentIdx = 0;
-
-      function setTheme(mode) {
-        const valid = mode === 'blue' || mode === 'ubuntu' ? mode : 'black';
-        root.setAttribute('data-theme', valid);
-        modeBtns.forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-set-theme') === valid);
-        });
-      }
-
-      modeBtns.forEach(function (b) {
-        b.addEventListener('click', function () {
-          setTheme(b.getAttribute('data-set-theme'));
-        });
-      });
 
       function selectIndex(idx) {
         if (idx < 0 || idx >= items.length) return;
