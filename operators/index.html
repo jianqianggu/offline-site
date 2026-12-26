@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charter quotes for Singapore bus operators | Offline Model Company</title>
+  <meta name="description" content="Try your charter rates and see a passenger request. A booking website under your name, with local AI integration for staff review.">
+  <meta name="theme-color" content="#faf9f3">
+  <link rel="canonical" href="https://offline.sg/operators/">
+  <link rel="icon" href="/maps/bus.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./operators.css">
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="/"><img src="/maps/bus.svg" alt="" width="34" height="34">Offline Model Company</a>
+    <nav aria-label="Page links"><a href="#terms">Pricing</a><a href="/maps/?example=outing">Passenger demo ↗</a></nav>
+  </header>
+  <main>
+    <section class="shell hero">
+      <div class="intro">
+        <p class="kicker">For Singapore bus operators</p>
+        <h1>Quote a charter<br>without chasing<br><em>trip details.</em></h1>
+        <p class="lead">Give passengers a booking page under your own name. They pick the stops, time and bus. Your team gets one request to check before confirming.</p>
+        <div class="actions"><a class="btn" href="/maps/?example=outing">Try a sample trip <span>↗</span></a><a href="#walkthrough">Arrange a walkthrough</a></div>
+        <img class="coach" src="./coach.svg" alt="" width="460" height="115">
+      </div>
+      <form id="rates" autocomplete="off">
+        <div class="card-head"><h2>Try your rates</h2><button type="reset">Reset</button></div>
+        <fieldset><legend>Bus size</legend>
+          <div id="fleet"></div>
+        </fieldset>
+        <div class="fields">
+          <label>Trip distance (km)<input type="number" name="km" value="10" min="0.1" max="500" step="0.1" inputmode="decimal" required></label>
+          <label>Pickup time (SGT)<select name="start">
+            <option value="14:00">2 pm · off-peak</option><option value="08:00">8 am · peak</option>
+            <option value="18:00">6 pm · peak</option><option value="23:00">11 pm · late</option>
+          </select></label>
+          <label>Base fare (S$)<input type="number" name="base" min="0" max="10000" step="1" inputmode="numeric" required></label>
+          <label>Per km (S$)<input type="number" name="perKm" min="0" max="1000" step=".01" inputmode="decimal" required></label>
+        </div>
+        <div class="ticket" aria-live="polite" aria-atomic="true">
+          <div><span class="kicker">One-way estimate</span><strong id="total">—</strong></div>
+          <p id="breakdown">Loading the demo fares…</p>
+        </div>
+        <button id="copy" type="button" disabled>Copy draft reply</button>
+        <p class="note" id="feedback" role="status">These rates stay in this tab. The passenger demo uses sample fares.</p>
+        <textarea id="fallback" aria-label="Draft for manual copying" hidden readonly></textarea>
+        <noscript>Enable JavaScript to try the fare calculator.</noscript>
+      </form>
+    </section>
+    <section class="how">
+      <div class="shell">
+        <p class="kicker">How it works</p>
+        <h2>Keep the final call with your dispatcher.</h2>
+        <div class="steps">
+          <article><span>01</span><h3>Collect the trip</h3><p>Try a one-way trip, return, multi-stop route or hourly hire. Passengers can add flight details and luggage before copying a request.</p></article>
+          <article><span>02</span><h3>Set your own rules</h3><p>For your site, we agree on your vehicle sizes, prices, surcharges and handoff channel. Keep special jobs for a manual quote.</p></article>
+          <article><span>03</span><h3>Check before replying</h3><p>After integration, a local model can prepare a reply on your office machine. Staff check the roster, price and pickup point before accepting a job.</p></article>
+        </div>
+        <p class="scope"><strong>What’s live today?</strong> The public demo calculates estimates in your browser. It uses online maps and routing. It has no access to your schedule and cannot dispatch a bus.</p>
+      </div>
+    </section>
+    <section class="shell bottom">
+      <article id="terms"><p class="kicker">One rent-to-own plan</p>
+        <h2>S$1,000 <small>/ month</small></h2>
+        <p>12 monthly payments. S$12,000 total. You own the NVIDIA DGX Spark after the last payment. Ongoing support is optional.</p>
+        <p>We agree on the website licence, workflow and integration scope with you before you commit.</p>
+      </article>
+      <article id="walkthrough"><p class="kicker">10-minute walkthrough</p><h2>Bring one past trip.</h2>
+        <p>Use a made-up example or remove passenger details. We’ll compare your usual quote with the demo and see where your team spends time.</p>
+        <p id="instructions">Reply to the person who shared this demo or use the contact on your flyer. Include two times that suit you.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="request">Copy demo request</button>
+          <a id="share" hidden target="_blank" rel="noopener noreferrer">Choose WhatsApp chat ↗</a>
+        </div>
+        <p class="note" id="status" role="status"></p>
+        <textarea id="manual" aria-label="Walkthrough request" readonly hidden></textarea>
+      </article>
+    </section>
+  </main>
+  <footer class="shell"><a href="/">offline.sg</a><span>Singapore</span><a href="/maps/">Open the map ↗</a></footer>
+  <script type="module" src="./operators.js"></script>
+</body>
+</html>

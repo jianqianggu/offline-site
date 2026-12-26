@@ -34,6 +34,10 @@
 
         <div class="list-sep" aria-hidden="true"></div>
 
+        <a class="list-item is-dir" href="/operators/" data-target="operators" data-path="operators/">
+          <span class="item-name">operators/</span>
+          <span class="item-meta meta-green">bus owners</span>
+        </a>
         <a class="list-item is-dir" href="/llm/" data-target="llm" data-path="llm/">
           <span class="item-name">llm/</span>
           <span class="item-meta meta-dir">hub</span>
@@ -83,14 +87,22 @@
           <p class="p-line p-sub">Private AI on a box in your office. Draft emails locally, with your data on your own hardware.</p>
           <div class="p-gap"></div>
           <div class="kv-row"><span class="kv-k k-green">rent-to-own</span><span class="kv-v"><span class="p-ok">S$1,000/month for 12 months.</span></span></div>
-          <div class="kv-row"><span class="kv-k k-cyan">ownership</span><span class="kv-v">You own your hardware afterwards.</span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">ownership</span><span class="kv-v">One DGX Spark. S$12,000 total. Yours after the final payment.</span></div>
           <div class="kv-row"><span class="kv-k k-amber">data</span><span class="kv-v">Offline model service. We return all your data.</span></div>
           <div class="kv-row"><span class="kv-k k-amber">support</span><span class="kv-v">Optional after 12 months.</span></div>
           <div class="p-gap"></div>
+          <div class="kv-row"><span class="kv-k"><a class="t-link" href="/operators/">/operators/</a></span><span class="kv-v">Bus operators · Try your charter rates</span></div>
           <div class="kv-row"><span class="kv-k"><a class="t-link" href="/llm/">/Explore models</a></span><span class="kv-v">Models, benchmarks &amp; status</span></div>
           <div class="kv-row"><span class="kv-k k-cyan">api</span><span class="kv-v"><span class="endpoint-plain">https://offline.sg/models/v1</span></span></div>
           <div class="kv-row"><span class="kv-k"><a class="t-link" href="/uncaged/">/uncaged/</a></span><span class="kv-v">Solve a Python challenge for <span class="p-violet">6 hours of DeepSeek API access</span></span></div>
           <div class="kv-row"><span class="kv-k"><a class="t-link" href="/maps/">Try bus demo</a></span><span class="kv-v">Singapore bus charter demo</span></div>
+        </article>
+
+        <article class="preview-panel" id="panel-operators">
+          <p class="p-line p-head"><a class="t-link" href="/operators/">For charter bus operators ↗</a></p>
+          <p class="p-line p-sub">Try your rates. Copy a draft reply. Keep dispatch approval with your team.</p>
+          <div class="kv-row"><span class="kv-k k-green">operator</span><span class="kv-v"><a class="t-link" href="/operators/">Try your own rates</a></span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">passenger</span><span class="kv-v"><a class="t-link" href="/maps/?example=outing">Open a sample Singapore trip</a></span></div>
         </article>
 
         <article class="preview-panel" id="panel-llm">
@@ -121,7 +133,8 @@
           <p class="p-line p-head"><a class="t-link" href="/maps/">/maps/</a></p>
           <div class="p-gap"></div>
           <div class="kv-row"><span class="kv-k k-green">bus charter demo</span><span class="kv-v">3D Singapore map with instant 13/23/45-seater SGD route quotes.</span></div>
-          <div class="kv-row"><span class="kv-k k-cyan">handoff</span><span class="kv-v">WhatsApp &amp; email booking summary without touching live dispatch.</span></div>
+          <div class="kv-row"><span class="kv-k k-cyan">handoff</span><span class="kv-v">Copy a request for review. No reservation or dispatch.</span></div>
+          <div class="kv-row"><span class="kv-k k-green">operators</span><span class="kv-v"><a class="t-link" href="/operators/">Try your own rates</a></span></div>
         </article>
 
         <article class="preview-panel" id="panel-why-local">
@@ -147,7 +160,7 @@
 
         <article class="preview-panel" id="panel-pricing">
           <p class="price-giant">S$1,000 / month<br>for 12 months</p>
-          <p class="price-sub">After 12 months, you own the hardware. Support is optional.</p>
+          <p class="price-sub">S$12,000 total for one NVIDIA DGX Spark. After 12 months, you own the hardware. Support is optional.</p>
           <p class="price-credit">See guidance on Singapore&rsquo;s <a class="t-link" href="https://www.iras.gov.sg/schemes/disbursement-schemes/enterprise-innovation-scheme-(eis)#6--adoption-of-ai" target="_blank" rel="noopener noreferrer">IRAS EIS 400% AI tax deduction (YA 2027&ndash;2028)</a> &mdash; check qualifying conditions with IRAS.</p>
         </article>
 
@@ -171,7 +184,7 @@
         <span>Offline Model Company &middot; Singapore</span>
       </div>
       <div class="st-right">
-        <span class="st-accent" id="st-index">1/10</span>
+        <span class="st-accent" id="st-index">1/11</span>
       </div>
     </footer>
   </div>
@@ -239,7 +252,7 @@
         } else if (e.key === 'ArrowUp' || e.key === 'k') {
           e.preventDefault();
           selectIndex((currentIdx - 1 + items.length) % items.length);
-        } else if (e.key === 'Enter') {
+        } else if (e.key === 'Enter' && !e.target.closest('a,button,input,textarea,select')) {
           const cur = items[currentIdx];
           if (cur && cur.tagName === 'A') {
             window.location.href = cur.getAttribute('href');

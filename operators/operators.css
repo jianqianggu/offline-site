@@ -1,0 +1,87 @@
+*{box-sizing:border-box}
+:root{--ink:#102f2c;--teal:#006c5b;--line:#ccdad3;--muted:#47625f;--paper:#faf9f3;--mint:#dcf6e8;--white:#fff}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.shell{width:min(1140px,90%);margin-inline:auto}
+button,a,input,select,textarea{font:inherit;color:inherit}
+a,button{font-weight:650;cursor:pointer;text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+button{border:0;padding:0;background:transparent;color:var(--teal)}
+button:disabled{color:var(--muted);cursor:default}
+:focus-visible{outline:3px solid #d77c1e;outline-offset:4px}
+header,nav,.brand,.actions,.card-head,.ticket,footer{display:flex;align-items:center;gap:24px}
+header,footer,.card-head,.ticket{justify-content:space-between}
+header,footer{padding-block:23px;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-size:17px;letter-spacing:-.035em}
+nav a:last-child,.actions a:not(.btn){color:var(--teal)}
+.hero,.bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(35px,6vw,92px);align-items:center;padding-block:clamp(44px,5.5vw,90px)}
+p,h1,h2,h3{margin:0}
+h1,h2{letter-spacing:-.052em;line-height:1.05}
+.kicker,legend{font-size:12px;letter-spacing:.12em;font-weight:750;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(49px,5.65vw,74px);margin:20px 0}
+em{font-family:Georgia,serif;font-weight:400;color:var(--teal)}
+.lead,.bottom p:not(.kicker,.note),.steps p{color:var(--muted);max-width:48ch;line-height:1.6}
+.lead{font-size:clamp(17px,1.48vw,20px)}
+.actions{margin-top:25px;flex-wrap:wrap;gap:18px;font-size:15px}
+.btn,#copy{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:49px;padding:12px 19px;border-radius:9px;color:white;background:var(--teal)}
+.btn:hover,#copy:hover{background:#005347;text-decoration:none}
+.coach{width:min(100%,460px);height:auto;margin-top:28px;display:block}
+form{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,2.5vw,35px);box-shadow:0 15px 45px #1739320c;min-width:0}
+.card-head h2{font-size:29px}
+.card-head button{font-size:14px}
+fieldset{border:0;margin:23px 0 18px;padding:0;min-width:0}
+label,legend{font-size:14px;font-weight:600}
+legend{letter-spacing:normal;color:inherit;text-transform:none;padding:0 0 6px}
+#fleet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:45px}
+#fleet label{cursor:pointer;position:relative;text-align:center}
+#fleet input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+#fleet span{display:block;padding:11px 0;border:1px solid var(--line);border-radius:8px;font-size:14px}
+#fleet input:checked+span{color:#004e41;background:var(--mint);border-color:var(--teal)}
+#fleet input:focus-visible+span{outline:3px solid #d77c1e;outline-offset:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fields input,select,textarea{display:block;border-radius:8px;border:1px solid #adc4be;background:white;min-height:45px;padding:8px 10px;margin-top:5px;width:100%;font-size:16px;font-weight:500}
+[hidden]{display:none!important}
+textarea{min-height:112px;margin-top:12px}
+.ticket{margin:24px 0 16px;gap:12px;border-top:1px dashed #a0b9b2;padding:22px 0 0}
+.ticket strong{display:block;font-size:42px;line-height:1.2;letter-spacing:-.045em}
+.ticket p{text-align:right;color:var(--muted);font-size:14px;white-space:pre-line}
+#copy{width:100%}
+.note{color:var(--muted);margin-top:12px;font-size:13px}
+.how{background:#103c35;color:white;padding:64px 0}
+.how .kicker,.steps span{color:#a7eace}
+.how h2,.bottom h2{font-size:clamp(32px,3.5vw,44px);margin:16px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:40px 0 30px}
+.steps span{font:italic 23px Georgia}
+h3{font-size:21px;letter-spacing:-.02em;margin:8px 0}
+.steps p,.scope{color:#d0e3dc}
+.scope{padding-top:20px;border-top:1px solid #446860;font-size:14px}
+.bottom{align-items:start}
+.bottom article{min-width:0}
+.bottom p+p{margin-top:12px}
+.bottom small{font-weight:450;font-size:22px;letter-spacing:-.02em}
+footer{border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:840px){
+  .hero,.bottom,.steps{grid-template-columns:1fr;gap:32px}
+  .shell{max-width:580px}
+  .coach{display:none}
+  .hero{padding-block:36px}
+  .lead,.bottom p,.steps p{max-width:none}
+  .how{padding:42px 0}
+  .intro h1{font-size:clamp(41px,9.85vw,61px)}
+}
+@media(max-width:580px){
+  header{gap:8px;padding-block:17px}
+  .brand{gap:7px;font-size:14px}
+  .brand img{width:27px;height:auto}
+  nav a:last-child{display:none}
+  .actions{font-size:14px;gap:12px 17px}
+  .btn{padding-inline:14px}
+  .fields{gap:12px 10px}
+  .fields input,select{padding:8px 6px}
+  .ticket p{font-size:12px}
+  .ticket .kicker{font-size:10px;letter-spacing:.05em}
+  .ticket strong{font-size:34px}
+  .card-head h2{font-size:25px}
+  form{padding:20px 15px}
+  #fleet span,label,legend{font-size:13px}
+}

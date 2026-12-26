@@ -1,0 +1,86 @@
+import { CONFIG } from "/maps/src/config.js";
+import { estimateFare } from "/maps/src/pricing.js";
+
+const el = id => document.getElementById(id);
+const form = el("rates");
+const fields = form.elements;
+const note = el("feedback").textContent;
+const request = "Hi, I saw the charter quote demo at offline.sg/operators/. Could we arrange 10 minutes to try a past trip against our own rates? My preferred times are:";
+const share = el("share");
+share.href = "https://wa.me/?text=" + encodeURIComponent(request);
+share.hidden = false;
+
+async function copy(text, status, manual, success) {
+  manual.hidden = true;
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = success;
+  } catch {
+    manual.value = text;
+    manual.hidden = false;
+    manual.select();
+    status.textContent = "Select and copy the text below.";
+  }
+}
+el("request").onclick = () => copy(request, el("status"), el("manual"),
+  "Copied. Paste it into your reply and add two times. Nothing has been sent.");
+
+let draft;
+const defaults = CONFIG.fleet.find(v => v.seats === 23) || CONFIG.fleet[0];
+const changes = new Map();
+for (const bus of CONFIG.fleet) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "vehicle";
+  input.value = bus.id;
+  input.defaultChecked = bus === defaults;
+  const caption = document.createElement("span");
+  caption.textContent = bus.seats + " seats";
+  label.append(input, caption);
+  el("fleet").append(label);
+}
+
+function update(loadRates) {
+  const bus = CONFIG.fleet.find(v => v.id === fields.vehicle.value);
+  if (loadRates) {
+    const rates = changes.get(bus.id) || bus;
+    fields.base.value = rates.base;
+    fields.perKm.value = rates.perKm.toFixed(2);
+  }
+  el("feedback").textContent = note;
+  el("fallback").hidden = true;
+  draft = "";
+  el("copy").disabled = true;
+  if (!form.checkValidity()) {
+    el("total").textContent = "—";
+    el("breakdown").textContent = "Check distance and rates.";
+    return;
+  }
+  const vehicle = { ...bus, base: fields.base.valueAsNumber, perKm: fields.perKm.valueAsNumber };
+  changes.set(bus.id, vehicle);
+  const distanceKm = fields.km.valueAsNumber;
+  const pickupTime = fields.start.value;
+  const fare = estimateFare({ mode: "oneway", distanceKm, pickupTime, vehicleId: bus.id }, [vehicle]);
+  const price = fare.symbol + fare.total.toLocaleString("en-SG");
+  el("total").textContent = price;
+  el("breakdown").textContent = [
+    "Base  S$" + vehicle.base,
+    distanceKm + " km × S$" + vehicle.perKm.toFixed(2),
+    fare.pickupTiming.shortLabel + "  +S$" + fare.pickupTiming.surcharge,
+  ].join("\n");
+  draft = "Thanks for your enquiry. Our one-way estimate for a " + bus.seats +
+    "-seater at " + pickupTime + " SGT is " + price + " for " + distanceKm +
+    " km. Please confirm your date, stops, passenger count and luggage so we can check availability and finalise the fare. No bus has been reserved.";
+  el("copy").disabled = false;
+}
+
+form.addEventListener("submit", e => e.preventDefault());
+form.addEventListener("input", e => update(e.target.name === "vehicle"));
+form.addEventListener("reset", () => {
+  changes.clear();
+  // Read the restored controls after the browser's reset default action.
+  setTimeout(() => update(true), 0);
+});
+el("copy").onclick = () => copy(draft, el("feedback"), el("fallback"), "Draft copied. Check your trip and fare before sending.");
+update(true);
