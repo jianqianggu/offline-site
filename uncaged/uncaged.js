@@ -155,6 +155,17 @@ function displayToken(visible) {
   $('show-token').textContent = visible ? 'Hide' : 'Show';
   $('show-token').setAttribute('aria-pressed', String(visible));
 }
+function downloadKey() {
+  if (!pass || !pass.token || pass.expires <= Date.now() / 1000) return;
+  const url = URL.createObjectURL(new Blob([pass.token + '\n'], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'uncaged-api-key.txt';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function reveal() {
   displayToken(false);
   $('model').value = pass.model;
@@ -248,6 +259,7 @@ async function check(submit) {
     pass = await request('submit', {ticket: challenge.ticket, answers: answers.slice(examples.length)});
     storage.save('pass', JSON.stringify(pass), true);
     reveal();
+    try { downloadKey(); } catch { $('copied').textContent = 'Download failed. Copy the key instead.'; }
     $('access').scrollIntoView({block:'nearest'});
   } catch (err) {
     say(err instanceof SyntaxError || err instanceof TypeError ? 'Connection lost. Try again.' : err.message, 'error');
@@ -258,6 +270,7 @@ async function check(submit) {
 }
 $('test').onclick = () => check(false);
 $('submit').onclick = () => check(true);
+$('download-key')?.addEventListener('click', () => { try { downloadKey(); } catch { $('copied').textContent = 'Download failed. Copy the key instead.'; } });
 if (pass) reveal();
 $('refresh').onclick = loadStatus;
 loadStatus();

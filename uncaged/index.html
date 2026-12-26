@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="./uncaged.css?v=4">
   <script src="./python-editor.js?v=3" defer></script>
-  <script src="./uncaged.js?v=4" defer></script>
+  <script src="./uncaged.js?v=5" defer></script>
 </head>
 <body>
   <div class="term-shell">
@@ -70,26 +70,25 @@
                 <button id="submit" class="primary" disabled>Submit →</button>
               </div>
             </div>
-            <div id="result" role="status" aria-live="polite">Python runs in your browser.</div>
+            <div id="result" role="status" aria-live="polite"></div>
           </div>
         </div>
         <div class="availability"><div><span id="capacity" role="status">Checking availability…</span> · <button id="refresh" disabled>Refresh</button></div>
           <details><summary>How access works</summary>
-            <p>Three passes can be in their first two hours at once. After that, a fourth solver can join. All passes last six hours. Speed varies with load.</p>
-            <p>One request at a time, 6 requests and 12,000 tokens per minute. Text only. This community build can produce sensitive or inaccurate output. Keep private data out of prompts.</p>
-            <p>Problems change at midnight in Singapore. Your code stays in your browser. Only test answers and a random browser ID go to the judge.</p>
+            <p>Solve the problem to get an API key for six hours.</p>
           </details>
         </div>
       </section>
       <section id="access" hidden>
         <div class="eyebrow"><span class="p-ok">[ PASS ]</span><span id="expiry"></span></div>
         <h2>Your API is ready</h2>
-        <p class="fine">Copy your token before closing this tab. Keep it private.</p>
+        <p class="fine">Download the key as a .txt file and give it, the Base URL and Model ID to your agent. Keep the key private.</p>
         <div class="setting token-setting">
           <label for="token">API token</label>
           <input id="token" readonly autocomplete="off" spellcheck="false" aria-describedby="token-hint" title="Double-click to copy the full token">
           <button id="show-token" aria-controls="token" aria-pressed="false">Show</button>
           <button data-copy="token" aria-label="Copy API token">Copy</button>
+          <button id="download-key" type="button">Download .txt</button>
         </div>
         <p id="token-hint">Double-click the masked token to copy it.</p>
         <p id="copied" role="status" aria-live="polite"></p>
