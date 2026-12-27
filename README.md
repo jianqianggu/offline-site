@@ -18,9 +18,3 @@ The old address https://jianqianggu.github.io/llm/ redirects here; the
 [jianqianggu/llm](https://github.com/jianqianggu/llm) repo is archived.
 
 The Python editor is bundled locally. To rebuild after changing `tools/uncaged-editor/editor.js`, run `npm ci` and `npm run build` in that folder. Commit the generated JS and license notices under `uncaged/`. The page loads status once on open and on manual refresh.
-
-### Charter example
-
-The operator and passenger demos share the map repository's hourly rates and flat long-trip rule. A trial change on the operator page stays in that tab. The schedule preview uses the trip minutes entered, including any stops or loading time the operator allows. It adds the empty drive to each pickup and a buffer per pickup. A suggested time keeps the proposed trip on its original day. It has no connection to a live roster.
-
-Run `node --test tools/schedule.test.mjs` for the gap and overnight checks.

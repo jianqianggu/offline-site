@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Charter quotes for Singapore bus operators | Offline Model Company</title>
-  <meta name="description" content="Quote a trip in hourly blocks and check whether the same bus can make both pickups. Try Singapore charter rates and a passenger request.">
+  <meta name="description" content="Try your charter rates and see a passenger request. A booking website under your name, with local AI integration for staff review.">
   <link rel="canonical" href="https://offline.sg/operators/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="./operators.css?v=3">
+  <link rel="stylesheet" href="./operators.css?v=2">
 </head>
 <body>
   <div class="term-shell">
@@ -35,28 +35,38 @@
           <p class="subtitle">For Singapore bus operators</p>
         </div>
         <nav aria-label="Page links">
-          <a class="t-link sample" href="/maps/?example=outing">Passenger demo ↗</a>
           <a class="t-link" href="#terms">Pricing</a>
-          <a class="t-link" href="#walkthrough">Walkthrough</a>
+          <a class="t-link" href="#walkthrough">Arrange a walkthrough</a>
         </nav>
       </div>
 
-      <div class="lead">
-        <div>
-          <h2>Can this bus fit the trip?</h2>
-          <p>Bill by the hour. Check the time left between jobs after empty driving and buffers.</p>
-        </div>
-        <div class="controls">
-          <a class="t-link" id="jump" href="#gap">Check fit ↓</a>
-          <button class="t-link" type="reset" form="rates">Reset demo</button>
-        </div>
-      </div>
+      <div class="work">
+        <section class="workflow" aria-labelledby="how">
+          <div class="lead">
+            <h2 id="how">Quote a charter without chasing trip details.</h2>
+            <p>Give passengers a booking page under your own name. Your team gets one request to check before confirming.</p>
+            <a class="t-link sample" href="/maps/?example=outing">Try a sample trip ↗</a>
+          </div>
+          <ol>
+            <li>
+              <h3 class="p-sub">Collect the trip</h3>
+              <p>Passengers choose their stops, time and bus for a one-way, return, multi-stop or hourly trip. They can add flight and luggage details.</p>
+            </li>
+            <li>
+              <h3 class="p-sub">Set your own rules</h3>
+              <p>Choose your vehicle sizes, rates, surcharges and how you receive requests. Keep special jobs for a manual quote.</p>
+            </li>
+            <li>
+              <h3 class="p-sub">Check before replying</h3>
+              <p>After integration, a local model can draft a reply on your office machine. Staff check the roster, fare and pickup point before accepting a job.</p>
+            </li>
+          </ol>
+        </section>
 
-      <form id="rates" class="work" autocomplete="off" aria-label="Charter fare and schedule">
-        <section class="panel" id="trip" aria-labelledby="rate-title">
+        <form id="rates" autocomplete="off" aria-labelledby="rate-title">
           <div class="bar">
-            <h3 class="p-head" id="rate-title">New trip</h3>
-            <span class="p-muted">One way · SGD</span>
+            <h2 class="p-head" id="rate-title">Try your rates</h2>
+            <button class="t-link" type="reset">Reset</button>
           </div>
           <div class="inputs">
             <fieldset>
@@ -64,84 +74,27 @@
               <div id="fleet"></div>
             </fieldset>
             <div class="fields">
-              <label>Pickup (SGT)<input type="time" name="start" value="14:00" required></label>
-              <label>Trip time (min)<input type="number" name="duration" value="60" min="1" max="1440" step="1" inputmode="numeric" required></label>
-              <label>Hourly rate (S$)<input type="number" name="perHour" min="1" max="10000" step="1" inputmode="numeric" required></label>
-              <label>Distance (km)<input type="number" name="km" value="18" min="0.1" max="500" step="0.1" inputmode="decimal" required></label>
+              <label>One-hour rate (S$)<input type="number" name="perHour" min="1" max="10000" step="1" inputmode="numeric" required></label>
+              <label>Pickup time (SGT)<select name="start">
+                <option value="14:00">2 pm · off-peak</option><option value="08:00">8 am · peak</option>
+                <option value="18:00">6 pm · peak</option><option value="23:00">11 pm · late</option>
+              </select></label>
             </div>
-            <details id="distance-rule">
-              <summary id="rule">Long trip surcharge</summary>
-              <div class="fields">
-                <label>Over (km)<input type="number" name="overKm" min="0" max="500" step="0.1" inputmode="decimal" required></label>
-                <label>Flat fee (S$)<input type="number" name="fee" min="0" max="1000" step="1" inputmode="numeric" required></label>
-              </div>
-              <p class="fine">Once per trip. Set to zero to turn it off. Partial hours round up. Peak and late pickups have separate fees.</p>
-            </details>
           </div>
           <div class="estimate" aria-live="polite" aria-atomic="true">
-            <div><span>Estimate</span><strong id="total">—</strong></div>
+            <div><span>One-way estimate</span><strong id="total">—</strong></div>
             <p id="breakdown">Loading the demo fares…</p>
           </div>
           <div class="result">
             <button class="primary" id="copy" type="button" disabled>Copy draft reply</button>
-            <p class="fine" id="feedback" role="status">Your edits stay in this tab. The passenger demo uses sample fares.</p>
+            <p class="fine" id="feedback" role="status">Your rates stay in this tab. The passenger demo uses sample fares.</p>
             <textarea id="fallback" aria-label="Draft for manual copying" hidden readonly></textarea>
             <noscript>Enable JavaScript to try the fare calculator.</noscript>
           </div>
-        </section>
+        </form>
+      </div>
 
-        <section class="panel" id="gap" aria-labelledby="gap-title">
-          <div class="bar">
-            <h3 class="p-head" id="gap-title">Between jobs</h3>
-            <label class="check"><input type="checkbox" name="checkFit" checked> Check fit</label>
-          </div>
-          <fieldset id="adjacent" class="inputs">
-            <legend hidden>Adjacent jobs in Singapore time</legend>
-            <div class="fields">
-              <label>Previous drop-off<input type="time" name="previous" value="13:30" required></label>
-              <label>Next pickup<input type="time" name="nextPickup" value="15:30" required></label>
-              <label>Drive to this job (min)<input type="number" name="inbound" value="15" min="0" max="360" step="1" inputmode="numeric" required></label>
-              <label>Drive to next job (min)<input type="number" name="outbound" value="15" min="0" max="360" step="1" inputmode="numeric" required></label>
-              <label>Buffer per pickup (min)<input type="number" name="buffer" value="5" min="0" max="180" step="1" inputmode="numeric" required></label>
-              <label>Job dates<select name="day">
-                <option value="same">Same day</option>
-                <option value="previous">Prior day drop-off</option>
-                <option value="next">Next day pickup</option>
-              </select></label>
-            </div>
-          </fieldset>
-          <div class="fit">
-            <div aria-live="polite" aria-atomic="true">
-              <h3 id="verdict">Checking the gap…</h3>
-              <p id="window"></p>
-              <div id="timeline" hidden>
-                <div class="ticks"><span id="from"></span><span id="to"></span></div>
-                <div id="segments" aria-hidden="true"></div>
-                <div id="key"></div>
-              </div>
-              <p id="margin"></p>
-            </div>
-            <button class="t-link" type="button" id="adjust" hidden></button>
-          </div>
-        </section>
-      </form>
-
-      <p class="scope"><strong class="p-head">Demo</strong> Enter your own drive times and allow for boarding and traffic. This checks one bus against the times you enter. It has no live roster and cannot reserve or dispatch a bus.</p>
-
-      <ol class="workflow">
-        <li>
-          <h3 class="p-sub">Collect the trip</h3>
-          <p>Passengers choose stops, time and bus on your booking page. They can include luggage and flight details. <a class="t-link" href="/maps/?example=outing">Try a sample trip ↗</a></p>
-        </li>
-        <li>
-          <h3 class="p-sub">Check the gap</h3>
-          <p>Compare the drop-off with the next pickup. A 45-minute trip bills as one hour and occupies 45 minutes in this schedule.</p>
-        </li>
-        <li>
-          <h3 class="p-sub">Review the reply</h3>
-          <p>After integration, a local model can draft a reply on your office machine. Your dispatcher checks the roster, fare and pickup before confirming.</p>
-        </li>
-      </ol>
+      <p class="scope"><strong class="p-head">Demo</strong> Estimates run in your browser. Maps and routing use the internet. The demo cannot access your schedule or dispatch a bus.</p>
 
       <div class="bottom">
         <section id="terms" aria-labelledby="plan">
@@ -152,8 +105,8 @@
         </section>
         <section id="walkthrough" aria-labelledby="demo">
           <h2 class="p-head" id="demo">10-minute walkthrough</h2>
-          <h3>Bring two consecutive bookings.</h3>
-          <p>Use fictional trips or remove passenger details. We’ll check whether a new request fits in the gap and compare the fare with your usual quote.</p>
+          <h3>Bring one past trip.</h3>
+          <p>Use a made-up example or remove passenger details. We’ll compare your usual quote with the demo.</p>
           <p id="instructions">Reply to the person who shared this demo or use the contact on your flyer. Include two times that suit you.</p>
           <div class="actions">
             <button type="button" class="primary" id="request">Copy demo request</button>
@@ -173,6 +126,6 @@
       <a class="t-link" href="/maps/">Open the map ↗</a>
     </footer>
   </div>
-  <script type="module" src="./operators.js?v=3"></script>
+  <script type="module" src="./operators.js?v=one-hour"></script>
 </body>
 </html>
