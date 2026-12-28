@@ -1,5 +1,5 @@
-import { CONFIG } from "/maps/src/config.js?v=one-hour";
-import { estimateFare } from "/maps/src/pricing.js?v=one-hour";
+import { CONFIG } from "/maps/src/config.js?v=distance-1";
+import { estimateFare } from "/maps/src/pricing.js?v=distance-1";
 
 const el = id => document.getElementById(id);
 const form = el("rates");
@@ -10,12 +10,17 @@ const share = el("share");
 share.href = "https://wa.me/?text=" + encodeURIComponent(request);
 share.hidden = false;
 
+// Clipboard permission may resolve after the operator edits or resets a fare.
+const pendingCopies = new WeakMap();
 async function copy(text, status, manual, success) {
+  const attempt = Symbol();
+  pendingCopies.set(status, attempt);
   manual.hidden = true;
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = success;
+    if (pendingCopies.get(status) === attempt) status.textContent = success;
   } catch {
+    if (pendingCopies.get(status) !== attempt) return;
     manual.value = text;
     manual.hidden = false;
     manual.select();
@@ -43,31 +48,37 @@ for (const bus of CONFIG.fleet) {
 
 function update(loadRates) {
   const bus = CONFIG.fleet.find(v => v.id === fields.vehicle.value);
-  if (loadRates) fields.perHour.value = changes.get(bus.id) ?? bus.perHour;
+  if (loadRates) {
+    const rates = changes.get(bus.id) || bus;
+    fields.base.value = rates.base;
+    fields.perKm.value = rates.perKm.toFixed(2);
+  }
+  pendingCopies.delete(el("feedback"));
   el("feedback").textContent = note;
+  el("fallback").value = "";
   el("fallback").hidden = true;
   draft = "";
   el("copy").disabled = true;
   if (!form.checkValidity()) {
     el("total").textContent = "—";
-    el("breakdown").textContent = "Enter a valid one-hour rate.";
+    el("breakdown").textContent = "Check distance and rates.";
     return;
   }
-  const vehicle = { ...bus, perHour: fields.perHour.valueAsNumber };
-  changes.set(bus.id, vehicle.perHour);
+  const vehicle = { ...bus, base: fields.base.valueAsNumber, perKm: fields.perKm.valueAsNumber };
+  changes.set(bus.id, vehicle);
+  const distanceKm = fields.km.valueAsNumber;
   const pickupTime = fields.start.value;
-  const fare = estimateFare({ mode: "oneway", pickupTime, vehicleId: bus.id }, [vehicle]);
+  const fare = estimateFare({ mode: "oneway", distanceKm, pickupTime, vehicleId: bus.id }, [vehicle]);
   const price = fare.symbol + fare.total.toLocaleString("en-SG");
   el("total").textContent = price;
-  const timing = fare.pickupTiming;
   el("breakdown").textContent = [
-    "1 hour × S$" + vehicle.perHour,
-    timing.shortLabel + (timing.surcharge ? " +S$" + timing.surcharge : ""),
+    "Base  S$" + vehicle.base,
+    distanceKm + " km × S$" + vehicle.perKm.toFixed(2),
+    fare.pickupTiming.shortLabel + (fare.pickupTiming.surcharge ? "  +S$" + fare.pickupTiming.surcharge : ""),
   ].join("\n");
   draft = "Thanks for your enquiry. Our one-way estimate for a " + bus.seats +
-    "-seater at " + pickupTime + " SGT is " + price + " for one hour" +
-    (timing.surcharge ? ", including the S$" + timing.surcharge + " pickup surcharge" : "") +
-    ". Please confirm your date, stops, passenger count and luggage so we can check availability and finalise the fare. No bus has been reserved.";
+    "-seater at " + pickupTime + " SGT is " + price + " for " + distanceKm +
+    " km. Please request your trip by the day before pickup (Singapore time). Confirm your date, stops, passenger count and luggage so we can check availability and finalise the fare. No bus has been reserved.";
   el("copy").disabled = false;
 }
 
