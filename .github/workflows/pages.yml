@@ -22,8 +22,8 @@ jobs:
           path: site
       - run: |
           git clone --depth 1 https://github.com/jianqianggu/singapore-3d-map.git site/maps
-          rm -rf site/.git site/.github site/tools site/.gitignore site/README.md
-          rm -rf site/maps/.git site/maps/.gitignore site/maps/README.md site/maps/package.json site/maps/scripts
+          rm -rf site/.git site/.github site/tools site/.gitignore site/README.md site/AGENTS.md
+          rm -rf site/maps/.git site/maps/.gitignore site/maps/README.md site/maps/AGENTS.md site/maps/package.json site/maps/scripts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
