@@ -6,6 +6,10 @@ main {
   align-items: start;
   gap: var(--gap);
 }
+/* Reserve the form's natural height without exposing inputs before JS is ready. */
+@media (scripting: enabled) {
+  #request.pending[hidden] { display: block !important; visibility: hidden; }
+}
 h1 { font-size: clamp(40px, 4.9vw, 60px); }
 h1:focus { outline: none; }
 html:lang(zh) h1 { font-size: clamp(31px, 4.3vw, 48px); text-wrap: balance; }

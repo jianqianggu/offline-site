@@ -120,5 +120,6 @@ onLanguageChange(() => {
   if (!el('follow').hidden) el('link').value = location.href;
 });
 window.addEventListener('hashchange', () => location.reload());
+form.classList.remove('pending');
 if (location.hash) followUp();
 else form.hidden = false;

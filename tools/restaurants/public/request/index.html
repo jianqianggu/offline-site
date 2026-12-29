@@ -6,6 +6,9 @@
   <title data-zh="帮我比个价 | offline.sg">Free walk-in vs app price check | offline.sg</title>
   <meta name="description" content="Tell us your outlet, dish and walk-in price. We’ll check GrabFood and foodpanda and reply within 24 hours." data-zh="告诉我们店名、菜名和店里的价钱。我们帮你查 GrabFood 和 foodpanda，24 小时内回你。">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/UbuntuMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/UbuntuMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/language.js">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/restaurants.css">
@@ -31,7 +34,7 @@
         <img class="stall" src="/stall.svg" alt="" width="176" height="112">
       </div>
       <div>
-        <form id="request" method="post" hidden>
+        <form id="request" method="post" class="pending" hidden>
           <label><span data-zh="店叫什么？开在哪里？">Your restaurant and outlet</span>
             <textarea name="restaurant" required maxlength="600" rows="2" placeholder="Bedok Chicken Rice, Block 16" data-zh="比如：勿洛鸡饭，第 16 座"></textarea>
           </label>
