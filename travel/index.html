@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en-SG" data-theme="black">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+  <title>Arrival card · Travel | offline.sg</title>
+  <meta name="description" content="Prepare a Malaysian arrival card on your device or try Singapore with a fictional passport. Review and submit yourself on the official site.">
+  <link rel="canonical" href="https://travel.offline.sg/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./travel.css">
+  <script defer src="./passport.js"></script>
+  <script defer src="./journey.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <span class="r-dir">/</span><span class="r-file">travel/</span></div>
+      <div class="mode-group" role="group" aria-label="Display theme">
+        <button type="button" class="mode-btn active" data-set-theme="black">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue">blue</button>
+        <button type="button" class="mode-btn" data-set-theme="ubuntu">ubuntu</button>
+      </div>
+    </header>
+    <main>
+      <div class="masthead">
+        <div>
+          <h1><svg viewBox="0 0 42 48" aria-hidden="true"><rect x="4" y="3" width="34" height="42" rx="3"/><circle cx="21" cy="20" r="10"/><ellipse cx="21" cy="20" rx="4.5" ry="10"/><path d="M11 20h20M14 37h14"/></svg>Arrival card</h1>
+          <p class="lead">Draft locally. Finish on the official site.</p>
+        </div>
+        <nav aria-label="Travel tools">
+          <button type="button" class="t-link" data-dialog="siri">Siri shortcut</button>
+          <button type="button" class="t-link" data-dialog="privacy">Privacy &amp; storage</button>
+          <button type="button" id="reset" class="p-orange" hidden>Clear session</button>
+        </nav>
+      </div>
+      <noscript>This assistant requires JavaScript for local processing. No form has been sent.</noscript>
+      <div class="workspace">
+        <div class="workflow">
+          <ol id="steps" aria-label="Preparation progress">
+            <li aria-current="step"><span>01</span> Trip</li><li><span>02</span> Passport</li><li><span>03</span> Details</li><li><span>04</span> Review</li>
+          </ol>
+          <p id="demo-flag" class="p-warn" hidden>[ DEMO ] Fictional data only · no saving or submission</p>
+          <section id="trip" aria-labelledby="trip-title">
+            <h2 id="trip-title" tabindex="-1">Where are you going?</h2>
+            <fieldset id="countries" aria-label="Destination">
+              <label><input type="radio" name="country" value="MY" checked><span><b>MY</b> Malaysia</span></label>
+              <label><input type="radio" name="country" value="SG"><span><b>SG</b> Singapore <small>demo</small></span></label>
+            </fieldset>
+            <div class="row date-title">
+              <label for="arrival">Arrival date <small>UTC+8</small></label>
+              <div class="links"><button type="button" id="today">Today</button><button type="button" id="tomorrow">Tomorrow</button></div>
+            </div>
+            <input id="arrival" type="date" autocomplete="off" required>
+            <div class="row actions">
+              <button type="button" class="primary" id="begin">Prepare now <span>→</span></button>
+              <button type="button" class="secondary" id="remind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 1v2"/></svg>Remind me</button>
+            </div>
+            <p class="sample-line"><button id="sample" type="button" class="t-link">Try a sample trip</button> <span id="sample-note">No passport needed.</span></p>
+          </section>
+
+          <section id="passport" aria-labelledby="passport-title" hidden>
+            <h2 id="passport-title" tabindex="-1">Your passport</h2>
+            <div id="methods" class="choice">
+              <button id="use-mrz" type="button">Read MRZ</button>
+              <button id="use-manual" type="button">Type details</button>
+              <button id="use-saved" type="button">Unlock saved</button>
+            </div>
+            <div id="read-zone">
+              <button type="button" class="secondary" id="scan" hidden>Scan with Apple Vision</button>
+              <label for="mrz" id="mrz-label">Enter the two lines at the bottom of your passport.</label>
+              <textarea id="mrz" spellcheck="false" autocorrect="off" autocapitalize="characters" autocomplete="off" maxlength="160" rows="3" wrap="off" aria-describedby="mrz-hint"></textarea>
+              <p class="note" id="mrz-hint">Two rows of 44 characters, including every &lt; symbol.</p>
+              <button type="button" class="primary" id="parse">Check &amp; extract →</button>
+            </div>
+            <form id="unlock" autocomplete="off" hidden>
+              <label>Passphrase<input type="password" name="key" autocomplete="off" required minlength="12"></label>
+              <button type="submit" class="primary">Unlock on this device</button>
+            </form>
+            <form id="identity" autocomplete="off" spellcheck="false" hidden>
+              <p id="source" class="p-sub"></p>
+              <div class="fields">
+                <label class="wide">Full name · passport order<input name="name" required maxlength="39" autocapitalize="characters"></label>
+                <label>Passport number<input name="number" required maxlength="9" autocapitalize="characters"></label>
+                <label>Nationality · 3 letters<input name="nationality" required maxlength="3" autocapitalize="characters"></label>
+                <label>Date of birth<input type="date" name="birth" required></label>
+                <label>Passport expiry<input type="date" name="expiry" required></label>
+                <div id="century" class="wide" hidden><label>Confirm birth year<select id="birth-choice"></select></label></div>
+                <label>Sex marker<select name="sex" required><option value="">Choose</option><option value="M">M</option><option value="F">F</option><option value="X">X</option><option value="&lt;">Unspecified</option></select></label>
+              </div>
+              <label class="check"><input type="checkbox" id="matched" required><span>I checked the name, number, dates and other details against my passport.</span></label>
+              <div id="retain">
+                <label class="check"><input type="checkbox" id="save"><span>Save these six fields encrypted on this device</span></label>
+                <div id="credentials" hidden>
+                  <label>New passphrase<input type="password" id="passphrase" minlength="12" autocomplete="off"></label>
+                  <label>Repeat passphrase<input type="password" id="phrase-again" minlength="12" autocomplete="off"></label>
+                  <p class="note">Use 12+ characters. There’s no recovery service.</p>
+                </div>
+              </div>
+              <button type="submit" class="primary">Continue →</button>
+            </form>
+            <button type="button" class="back" id="to-trip">← Trip</button>
+          </section>
+
+          <section id="details" aria-labelledby="details-title" hidden>
+            <h2 id="details-title" tabindex="-1">Travel details</h2>
+            <form id="itinerary" autocomplete="off" spellcheck="false">
+              <div class="fields">
+                <label>Place of birth · country<input name="birthplace" required maxlength="70"></label>
+                <label>Departure date<input type="date" name="departure" required></label>
+                <label class="wide">Email address<input type="email" name="email" maxlength="100" required></label>
+                <label>Calling code<input type="tel" name="code" placeholder="+65" pattern="\+[1-9][0-9]{0,3}" maxlength="5" required></label>
+                <label>Mobile number<input type="tel" name="mobile" pattern="[0-9]{4,12}" maxlength="12" inputmode="numeric" required></label>
+                <label>Travel by<select name="mode" required><option value="">Choose</option><option>Air</option><option>Land</option><option>Sea</option></select></label>
+                <label>Transport number<input name="transport" maxlength="30" required></label>
+                <label class="wide">Last country or region before Malaysia<input name="embark" required maxlength="70"></label>
+                <label class="wide">Type of stay<select name="stay" required><option value="">Choose</option><option>Hotel / motel / rest house</option><option>Residence of friends / relatives</option><option>Others</option></select></label>
+                <label class="wide">Address in Malaysia<input name="address" maxlength="100" required></label>
+                <label class="wide">State<select name="state" required><option value="">Choose</option><option>Johor</option><option>Kedah</option><option>Kelantan</option><option>Melaka</option><option>Negeri Sembilan</option><option>Pahang</option><option>Pulau Pinang</option><option>Perak</option><option>Perlis</option><option>Selangor</option><option>Terengganu</option><option>Sabah</option><option>Sarawak</option><option>WP Kuala Lumpur</option><option>WP Labuan</option><option>WP Putrajaya</option></select></label>
+                <label>City<input name="city" maxlength="70" required></label>
+                <label>Postcode<input name="postcode" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" required></label>
+              </div>
+              <button type="submit" class="primary">Review draft →</button>
+            </form>
+            <div id="sample-details" hidden><dl></dl><button type="button" class="primary" id="sample-review">Review sample →</button></div>
+            <button type="button" class="back" id="to-passport">← Passport</button>
+          </section>
+
+          <section id="review" aria-labelledby="review-title" hidden>
+            <h2 id="review-title" tabindex="-1">Review your draft</h2>
+            <p class="note" id="mapping"></p>
+            <h3>Traveller</h3><dl id="traveller"></dl>
+            <h3>Trip</h3><dl id="trip-list"></dl>
+            <div id="handoff">
+              <p>Check that you need an MDAC. Transfer the details yourself, re-enter your email and complete any declarations and verification on the official site.</p>
+              <label class="check"><input type="checkbox" id="confirmed"><span>I confirm the passport and trip details are accurate and current. I’ll personally check the official form and any health declaration before submitting.</span></label>
+              <a class="primary" id="official" target="_blank" rel="noopener noreferrer" hidden>Open official MDAC site ↗</a>
+              <p class="note">imigresen-online.imi.gov.my · opens an empty form</p>
+            </div>
+            <p class="notice" id="outcome" role="status"></p>
+            <button type="button" class="primary" id="finish" hidden>Finish demo</button>
+            <button type="button" class="secondary" id="later" hidden>Set reminder</button>
+            <button type="button" class="back" id="to-details">← Details</button>
+          </section>
+          <p id="message" role="alert"></p>
+        </div>
+
+        <aside aria-label="Arrival preview" class="ticket">
+          <div class="row stub"><span id="ticket-type">ARRIVAL PREVIEW</span><span class="p-head" id="card-code">MDAC</span></div>
+          <svg class="skyline" viewBox="0 0 440 186" role="img" aria-label="Kuala Lumpur skyline">
+            <defs>
+              <pattern id="lights" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M2 1v3" stroke="currentColor" opacity=".5" stroke-width="2"/></pattern>
+              <pattern id="floors" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="currentColor" opacity=".85"/></pattern>
+              <pattern id="sun" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 2h8" stroke="var(--amber)" stroke-width="3"/></pattern>
+              <g id="twin" stroke="currentColor" stroke-width="1.5" fill="var(--sky)">
+                <path d="M0 0v20m-2 3v-9h4v9m-6 7v-7h8v7"/>
+                <path id="shaft" d="M-7 30H7v14h4v14h3v28h4v39h3v48h-42v-48h3V86h4V58h3V44h4Z"/>
+                <use href="#shaft" fill="url(#floors)"/>
+                <path d="M-23 125h46m-43-39h40M-16 58h32M-13 44h26m-35 86h44m-40-39h36M-9 31H9"/>
+                <path d="M-5 42v131M5 42v131M-10 88v85M10 88v85" opacity=".8"/>
+              </g>
+              <g id="spire" stroke="currentColor" fill="var(--sky)"><path d="M-4 70v-7l-4-4v-5l-4-4v-9h24v9l-4 4v5l-4 4v7l3 65H-7zM0 0v20M-2 41V20h4v21M-11 45h22M-9 51H9M-7 56H7M-4 63h8"/></g>
+              <g id="block" stroke="currentColor"><path fill="var(--sky)" d="M0 0h26v90H0z"/><path fill="url(#lights)" d="M0 0h26v90H0z"/></g>
+              <g id="star" stroke="currentColor"><path d="M-3 0h6M0-3v6"/></g>
+            </defs>
+            <circle cx="329" cy="101" r="58" fill="url(#sun)"/>
+            <g class="stars"><use href="#star" x="283" y="26"/><use href="#star" x="30" y="86"/><use href="#star" x="379" y="34"/><use href="#star" x="166" y="52"/><use href="#star" x="408" y="93"/><use href="#star" x="71" y="18"/></g>
+            <path d="M0 65Q47 66 88 45" stroke="var(--ink-dim)" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>
+            <path d="M124 24l4 2 6 6 9 1-8-15 5 1 14 15 11 2q8 3 1 6l-12-1-12 11-5-1 6-12-12-2-7 3-4-1 7-6z" transform="translate(-30 -2) rotate(-38 146 33)" fill="var(--ink)"/>
+            <g opacity=".42" fill="var(--sky)" stroke="currentColor">
+              <path d="M0 129h15v-17h27v22h15v-8h22v16h26v-32h20V99h14v26h26v22h57v-40h56v30h15V90h19v-6h13v32h22v26h25v-19h15v-12h20v24h33v46H0Z"/>
+              <path fill="url(#lights)" d="M15 112h26v58H15zm90-2h20v60h-20zm188-20h19v80h-19zm94 21h20v59h-20z"/>
+            </g>
+            <g id="kl">
+              <use href="#spire" x="77" y="55"/>
+              <use href="#twin" x="185" y="10"/><use href="#twin" x="244" y="10"/>
+              <path d="M202 113h25v6h-25zm0 29 12-23 13 23" stroke="currentColor" fill="none" stroke-width="2"/>
+              <path d="M319 181v-60l17-32v-21m0 21 9 23v69Z" stroke="currentColor" fill="var(--sky)"/>
+              <path d="M319 151l17-62v91m0-68 9 23m-26 41 17-53" stroke="currentColor" fill="none"/>
+            </g>
+            <g id="sg" hidden stroke="currentColor" stroke-width="2" fill="var(--sky)">
+              <circle cx="354" cy="113" r="45"/><circle cx="354" cy="113" r="41" stroke-dasharray="3 7"/>
+              <path d="M332 181l22-68 23 68M354 72v81m-41-40h82m-70-29 58 58m-58 0 58-58M84 178q5-48-25-64 20 7 25-10 5 17 25 10-30 16-25 64M64 125h40" fill="none"/>
+              <g fill="url(#floors)"><path d="M124 83h38l5 98h-54q19-54 11-98ZM190 83h38l5 98h-54q19-54 11-98ZM256 83h38l5 98h-54q19-54 11-98Z"/></g>
+              <path d="M99 72q91-8 218-4l-12 14H121zM119 64v-6m13 6V53m9 12v-9m101 7V52m7 11V51m13 13v-8"/>
+            </g>
+            <use href="#block" x="-8" y="151"/><use href="#block" x="23" y="136"/><use href="#block" x="54" y="160"/><use href="#block" x="90" y="144"/><use href="#block" x="137" y="151"/><use href="#block" x="270" y="138"/><use href="#block" x="300" y="158"/><use href="#block" x="362" y="156"/><use href="#block" x="397" y="128"/><use href="#block" x="426" y="154"/>
+            <path d="M0 182h440" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div class="place"><h2 id="destination">Malaysia</h2><p id="card-title">Malaysia Digital Arrival Card</p></div>
+          <div class="perforation"></div>
+          <div class="dates"><div>Arrival<strong id="date-text"></strong></div><div>Filing opens<strong id="first-day"></strong></div></div>
+          <p class="window" id="window" role="status"></p>
+        </aside>
+      </div>
+      <div class="scope"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>No passport uploads. No automatic submission.</span></div>
+    </main>
+    <footer class="ranger-status">
+      <span class="st-left"><span class="st-ok">[ LOCAL ]</span> <span id="offline">On-device processing</span></span>
+      <span>Offline Model Company · Singapore</span>
+    </footer>
+  </div>
+
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <div class="row"><h2 id="privacy-title">Privacy &amp; storage</h2><button type="button" data-close>Close</button></div>
+    <p id="storage-info">Passports stay in this tab unless you choose encrypted storage. Unlocking requires your passphrase.</p>
+    <p>We don’t read a saved passport at startup. Travel details stay in memory. After 10 minutes idle, the session clears.</p>
+    <p>No passport image or health answers are saved. Enter current declarations only on the official site. It receives no fields from this app.</p>
+    <p>Try airplane mode after loading: choose a sample trip and extract its two passport lines. Reconnect only when you need the official site.</p>
+    <p class="note">The colour theme is shared across offline.sg sites. Deleting a passport removes this app’s saved record, not external backups.</p>
+    <div class="row actions"><button type="button" class="secondary" id="clear">Clear session</button><button type="button" id="erase" class="p-orange">Delete saved passport</button></div>
+    <div id="erase-confirm" hidden><p>Delete the saved passport and clear this session? This can’t be undone.</p><button type="button" id="delete" class="secondary">Yes, delete</button> <button type="button" data-close>Cancel</button></div>
+    <p class="notice" role="status"></p>
+  </dialog>
+  <dialog id="siri" aria-labelledby="siri-title">
+    <div class="row"><h2 id="siri-title">Siri shortcut</h2><button type="button" data-close>Close</button></div>
+    <p id="native-shortcut" hidden>Say “I’m going to Malaysia tomorrow with Offline Travel” or “Plan Malaysia with Offline Travel” for another date. For a shorter phrase, select Plan Malaysia Tomorrow in Shortcuts.</p>
+    <div id="web-shortcut"><p>In Apple Shortcuts, create a shortcut with <strong>Open URLs</strong> and this address:</p><code>https://travel.offline.sg/#malaysia-tomorrow</code></div>
+    <p>Name it <strong>“I'm going to Malaysia tomorrow”</strong>. Say “Hey Siri” and the shortcut name.</p>
+    <p>It starts a draft for tomorrow in Malaysia time. Check the date, then choose how to enter or unlock your passport.</p>
+    <p class="note">Siri may process speech online. Never dictate passport or health data.</p>
+    <button type="button" id="start-shortcut" class="primary">Try the shortcut →</button>
+  </dialog>
+  <dialog id="reminder" aria-labelledby="reminder-title">
+    <div class="row"><h2 id="reminder-title">Review reminder</h2><button type="button" data-close>Close</button></div>
+    <p id="timing"></p>
+    <p id="calendar-info">Import the downloaded event into your calendar. Only the reminder time, a generic title and the app link are included. Your calendar may sync.</p>
+    <p class="note">Delivery depends on your settings. No draft is submitted. Reopen the app to check your dates.</p>
+    <button type="button" id="schedule" class="primary">Download calendar event</button>
+    <p class="notice" role="status"></p>
+  </dialog>
+</body>
+</html>

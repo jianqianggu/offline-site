@@ -1,0 +1,8 @@
+body { width: min(310px, 86vw); margin: 16px; font: 14px/1.4 ui-monospace, monospace; background: #000; color: #d8dad4; }
+h1, h2 { color: #8ae234; font-size: 16px; }
+h1 span { color: #ffd166; }
+h2 { color: #5ce6e6; }
+ol { padding-left: 2em; }
+li { margin: 8px 0; }
+li::marker { color: #7bb7ff; }
+#guide p { font-size: 13px; color: #969992; }
