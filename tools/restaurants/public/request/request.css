@@ -1,0 +1,27 @@
+main {
+  margin-block: auto;
+  padding-block: clamp(32px, 6vh, 76px);
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  align-items: start;
+  gap: var(--gap);
+}
+h1 { font-size: clamp(40px, 4.9vw, 60px); }
+h1:focus { outline: none; }
+.stall { width: min(88%, 370px); margin-top: 32px; justify-self: start; }
+label { display: block; color: var(--cyan); font-weight: 700; margin-bottom: 19px; }
+input, textarea { font: inherit; font-weight: 400; font-size: 17px; line-height: 1.35; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+textarea { resize: vertical; }
+#send { margin-top: 18px; }
+#status:not(:empty) { margin-top: 14px; color: var(--amber); }
+#reply-title { font-size: 23px; color: var(--green); }
+#reply { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 26px; }
+.back { display: inline-block; margin-top: 24px; }
+@media (max-width: 850px) {
+  main { width: min(91%, 600px); grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .stall { display: none; }
+  .lead { text-wrap: wrap; max-width: none; }
+  #send { width: 100%; }
+  h1 { font-size: clamp(33px, 8.5vw, 44px); margin-block: 10px; }
+}

@@ -88,21 +88,3 @@ el('channels').addEventListener('change', showOrder);
 slider.addEventListener('input', compare);
 showOrder();
 setupOrders(money);
-
-const request = 'Hi, can we discuss daily GrabFood and foodpanda price scans at S$99/month? I’m free at:';
-const share = el('share');
-share.href = 'https://wa.me/?text=' + encodeURIComponent(request);
-share.hidden = false;
-el('copy').addEventListener('click', async () => {
-  const manual = el('manual');
-  try {
-    await navigator.clipboard.writeText(request);
-    manual.hidden = true;
-    el('feedback').textContent = 'Copied. Add two times you’re free before sending.';
-  } catch {
-    manual.value = request;
-    manual.hidden = false;
-    manual.select();
-    el('feedback').textContent = 'Copy the text below and add two times.';
-  }
-});
