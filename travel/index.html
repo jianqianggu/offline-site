@@ -7,7 +7,7 @@
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
   <title>Arrival card · Travel | offline.sg</title>
-  <meta name="description" content="Prepare a Malaysian arrival card on your device or try Singapore with a fictional passport. Review and submit yourself on the official site.">
+  <meta name="description" content="Draft Malaysia’s arrival card offline and submit it yourself on the official site. Singapore is a demo only.">
   <link rel="canonical" href="https://travel.offline.sg/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <script src="../theme.js"></script>
@@ -31,7 +31,7 @@
       <div class="masthead">
         <div>
           <h1><svg viewBox="0 0 42 48" aria-hidden="true"><rect x="4" y="3" width="34" height="42" rx="3"/><circle cx="21" cy="20" r="10"/><ellipse cx="21" cy="20" rx="4.5" ry="10"/><path d="M11 20h20M14 37h14"/></svg>Arrival card</h1>
-          <p class="lead">Draft locally. Finish on the official site.</p>
+          <p class="lead">Draft here. Submit on the official site.</p>
         </div>
         <nav aria-label="Travel tools">
           <button type="button" class="t-link" data-dialog="siri">Siri shortcut</button>
@@ -39,13 +39,13 @@
           <button type="button" id="reset" class="p-orange" hidden>Clear session</button>
         </nav>
       </div>
-      <noscript>This assistant requires JavaScript for local processing. No form has been sent.</noscript>
+      <noscript>Enable JavaScript to draft on this device. Nothing was sent.</noscript>
       <div class="workspace">
         <div class="workflow">
           <ol id="steps" aria-label="Preparation progress">
             <li aria-current="step"><span>01</span> Trip</li><li><span>02</span> Passport</li><li><span>03</span> Details</li><li><span>04</span> Review</li>
           </ol>
-          <p id="demo-flag" class="p-warn" hidden>[ DEMO ] Fictional data only · no saving or submission</p>
+          <p id="demo-flag" class="p-warn" hidden>[ DEMO ] Sample data only. Nothing saved or sent.</p>
           <section id="trip" aria-labelledby="trip-title">
             <h2 id="trip-title" tabindex="-1">Where are you going?</h2>
             <fieldset id="countries" aria-label="Destination">
@@ -73,9 +73,9 @@
             </div>
             <div id="read-zone">
               <button type="button" class="secondary" id="scan" hidden>Scan with Apple Vision</button>
-              <label for="mrz" id="mrz-label">Enter the two lines at the bottom of your passport.</label>
+              <label for="mrz" id="mrz-label">Enter the bottom two lines of your passport.</label>
               <textarea id="mrz" spellcheck="false" autocorrect="off" autocapitalize="characters" autocomplete="off" maxlength="160" rows="3" wrap="off" aria-describedby="mrz-hint"></textarea>
-              <p class="note" id="mrz-hint">Two rows of 44 characters, including every &lt; symbol.</p>
+              <p class="note" id="mrz-hint">44 characters per line, including every &lt;.</p>
               <button type="button" class="primary" id="parse">Check &amp; extract →</button>
             </div>
             <form id="unlock" autocomplete="off" hidden>
@@ -93,13 +93,13 @@
                 <div id="century" class="wide" hidden><label>Confirm birth year<select id="birth-choice"></select></label></div>
                 <label>Sex marker<select name="sex" required><option value="">Choose</option><option value="M">M</option><option value="F">F</option><option value="X">X</option><option value="&lt;">Unspecified</option></select></label>
               </div>
-              <label class="check"><input type="checkbox" id="matched" required><span>I checked the name, number, dates and other details against my passport.</span></label>
+              <label class="check"><input type="checkbox" id="matched" required><span>I checked all six fields against my passport.</span></label>
               <div id="retain">
-                <label class="check"><input type="checkbox" id="save"><span>Save these six fields encrypted on this device</span></label>
+                <label class="check"><input type="checkbox" id="save"><span>Encrypt and save these fields on this device</span></label>
                 <div id="credentials" hidden>
                   <label>New passphrase<input type="password" id="passphrase" minlength="12" autocomplete="off"></label>
                   <label>Repeat passphrase<input type="password" id="phrase-again" minlength="12" autocomplete="off"></label>
-                  <p class="note">Use 12+ characters. There’s no recovery service.</p>
+                  <p class="note">At least 12 characters. No passphrase recovery.</p>
                 </div>
               </div>
               <button type="submit" class="primary">Continue →</button>
@@ -111,7 +111,7 @@
             <h2 id="details-title" tabindex="-1">Travel details</h2>
             <form id="itinerary" autocomplete="off" spellcheck="false">
               <div class="fields">
-                <label>Place of birth · country<input name="birthplace" required maxlength="70"></label>
+                <label>Country of birth<input name="birthplace" required maxlength="70"></label>
                 <label>Departure date<input type="date" name="departure" required></label>
                 <label class="wide">Email address<input type="email" name="email" maxlength="100" required></label>
                 <label>Calling code<input type="tel" name="code" placeholder="+65" pattern="\+[1-9][0-9]{0,3}" maxlength="5" required></label>
@@ -137,8 +137,8 @@
             <h3>Traveller</h3><dl id="traveller"></dl>
             <h3>Trip</h3><dl id="trip-list"></dl>
             <div id="handoff">
-              <p>Check that you need an MDAC. Transfer the details yourself, re-enter your email and complete any declarations and verification on the official site.</p>
-              <label class="check"><input type="checkbox" id="confirmed"><span>I confirm the passport and trip details are accurate and current. I’ll personally check the official form and any health declaration before submitting.</span></label>
+              <p>If you need an MDAC, copy your details to the official form, re-enter your email and complete the declarations and verification.</p>
+              <label class="check"><input type="checkbox" id="confirmed"><span>My passport and trip details are correct and current. I’ll check the form and any health declaration myself before submitting.</span></label>
               <a class="primary" id="official" target="_blank" rel="noopener noreferrer" hidden>Open official MDAC site ↗</a>
               <p class="note">imigresen-online.imi.gov.my · opens an empty form</p>
             </div>
@@ -198,7 +198,7 @@
           <p class="window" id="window" role="status"></p>
         </aside>
       </div>
-      <div class="scope"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>No passport uploads. No automatic submission.</span></div>
+      <div class="scope"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>No passport uploads or auto-submission.</span></div>
     </main>
     <footer class="ranger-status">
       <span class="st-left"><span class="st-ok">[ LOCAL ]</span> <span id="offline">On-device processing</span></span>
@@ -208,29 +208,32 @@
 
   <dialog id="privacy" aria-labelledby="privacy-title">
     <div class="row"><h2 id="privacy-title">Privacy &amp; storage</h2><button type="button" data-close>Close</button></div>
-    <p id="storage-info">Passports stay in this tab unless you choose encrypted storage. Unlocking requires your passphrase.</p>
-    <p>We don’t read a saved passport at startup. Travel details stay in memory. After 10 minutes idle, the session clears.</p>
-    <p>No passport image or health answers are saved. Enter current declarations only on the official site. It receives no fields from this app.</p>
-    <p>Try airplane mode after loading: choose a sample trip and extract its two passport lines. Reconnect only when you need the official site.</p>
-    <p class="note">The colour theme is shared across offline.sg sites. Deleting a passport removes this app’s saved record, not external backups.</p>
+    <p id="storage-info"><strong>Passport:</strong> Stays in this tab unless you save it. Your passphrase unlocks the encrypted copy.</p>
+    <p><strong>Trip:</strong> Clears from memory after 10 minutes of inactivity.</p>
+    <p><strong>Official form:</strong> Nothing transfers. Enter declarations there. We never save passport images or health answers.</p>
+    <p><strong>Offline:</strong> Try a sample trip in airplane mode. Reconnect for the official form.</p>
+    <p class="note">Your theme applies across offline.sg. Deleting a passport here won’t delete external backups.</p>
     <div class="row actions"><button type="button" class="secondary" id="clear">Clear session</button><button type="button" id="erase" class="p-orange">Delete saved passport</button></div>
     <div id="erase-confirm" hidden><p>Delete the saved passport and clear this session? This can’t be undone.</p><button type="button" id="delete" class="secondary">Yes, delete</button> <button type="button" data-close>Cancel</button></div>
     <p class="notice" role="status"></p>
   </dialog>
   <dialog id="siri" aria-labelledby="siri-title">
     <div class="row"><h2 id="siri-title">Siri shortcut</h2><button type="button" data-close>Close</button></div>
-    <p id="native-shortcut" hidden>Say “I’m going to Malaysia tomorrow with Offline Travel” or “Plan Malaysia with Offline Travel” for another date. For a shorter phrase, select Plan Malaysia Tomorrow in Shortcuts.</p>
-    <div id="web-shortcut"><p>In Apple Shortcuts, create a shortcut with <strong>Open URLs</strong> and this address:</p><code>https://travel.offline.sg/#malaysia-tomorrow</code></div>
-    <p>Name it <strong>“I'm going to Malaysia tomorrow”</strong>. Say “Hey Siri” and the shortcut name.</p>
-    <p>It starts a draft for tomorrow in Malaysia time. Check the date, then choose how to enter or unlock your passport.</p>
+    <p id="native-shortcut" hidden>Say “Plan Malaysia tomorrow with Offline Travel” or, for another date, “Plan Malaysia with Offline Travel”.</p>
+    <div id="web-shortcut">
+      <p>In Apple Shortcuts, add <strong>Open URLs</strong> with this address:</p>
+      <code>https://travel.offline.sg/#malaysia-tomorrow</code>
+      <p>Name it <strong>“I'm going to Malaysia tomorrow”</strong>. Say “Hey Siri” followed by that name.</p>
+    </div>
+    <p>Check the date. “Tomorrow” uses Malaysia time.</p>
     <p class="note">Siri may process speech online. Never dictate passport or health data.</p>
     <button type="button" id="start-shortcut" class="primary">Try the shortcut →</button>
   </dialog>
   <dialog id="reminder" aria-labelledby="reminder-title">
     <div class="row"><h2 id="reminder-title">Review reminder</h2><button type="button" data-close>Close</button></div>
     <p id="timing"></p>
-    <p id="calendar-info">Import the downloaded event into your calendar. Only the reminder time, a generic title and the app link are included. Your calendar may sync.</p>
-    <p class="note">Delivery depends on your settings. No draft is submitted. Reopen the app to check your dates.</p>
+    <p id="calendar-info">Import the event to set the reminder. Your calendar may sync its time, title and app link.</p>
+    <p class="note">Alerts depend on your settings. Reopen the app to check dates. Nothing is submitted.</p>
     <button type="button" id="schedule" class="primary">Download calendar event</button>
     <p class="notice" role="status"></p>
   </dialog>

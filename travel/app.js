@@ -73,7 +73,7 @@
     document.querySelector('.skyline').setAttribute('aria-label', sg ? 'Singapore skyline' : 'Kuala Lumpur skyline');
     $('begin').firstChild.textContent = sg ? 'Start demo ' : 'Prepare now ';
     $('remind').hidden = $('sample').hidden = sg;
-    $('sample-note').textContent = sg ? 'Fictional passport and trip only. No health answers or live handoff.' : 'No passport needed.';
+    $('sample-note').textContent = sg ? 'Sample data only. No health questions or submission.' : 'No passport needed.';
     arrival.min = today();
     $('today').setAttribute('aria-pressed', arrival.value === today());
     $('tomorrow').setAttribute('aria-pressed', arrival.value === tomorrow());
@@ -83,7 +83,7 @@
       $('date-text').textContent = display(arrival.value);
       $('first-day').textContent = display(first);
       status.classList.toggle('future', !open);
-      status.textContent = open ? '[ OPEN ] Within the 3-day window' : '[ LATER ] Prepare now or set a reminder';
+      status.textContent = open ? '[ OPEN ] 3-day filing window' : '[ LATER ] Draft now or set a reminder';
     } catch (error) {
       $('date-text').textContent = $('first-day').textContent = '—';
       status.textContent = error.message;
@@ -151,7 +151,7 @@
     const now = Date.now();
     if (now >= expires) {
       reset();
-      tell('Idle session cleared. Unlock again to prepare a new draft.');
+      tell('Session cleared after 10 minutes of inactivity.');
       return;
     }
     expires = now + 600000;
@@ -166,7 +166,7 @@
     preview();
     if (!$('review').hidden && reviewedOn !== today()) {
       step('details');
-      tell('The date changed. Check the trip again.');
+      tell('The date changed. Review your trip again.');
     }
   });
 
@@ -181,7 +181,7 @@
     $('methods').hidden = plan.sample;
     $('mrz').readOnly = plan.sample;
     $('scan').hidden = !bridge || plan.sample;
-    $('mrz-label').textContent = plan.sample ? 'Fictional passport · check both lines offline.' : 'Enter the two lines at the bottom of your passport.';
+    $('mrz-label').textContent = plan.sample ? 'Sample passport lines' : 'Enter the bottom two lines of your passport.';
     if (plan.sample) $('mrz').value = Passport.sample;
     if (name === 'manual') showPassport({}, 'Enter the details exactly as printed.');
   }
@@ -204,7 +204,7 @@
   on('sample', () => begin(true));
   on('to-trip', () => { clearSession(); step('trip'); });
   on('reset', reset);
-  on('clear', () => { reset(); tell('Session cleared. Any encrypted passport is unchanged.'); });
+  on('clear', () => { reset(); tell('Session cleared. Saved passports aren’t deleted.'); });
   on('use-manual', () => method('manual'));
   on('use-mrz', () => method('mrz'));
   on('use-saved', () => {
@@ -212,7 +212,7 @@
     if (bridge) return unlock();
     if (!Passport.exists()) {
       $('unlock').hidden = true;
-      tell('No saved passport here. Read the two lines or type details to get started.');
+      tell('No saved passport. Enter the two lines or type your details.');
     }
   });
 
@@ -250,7 +250,7 @@
       identity.elements.birth.value = '';
     }
     identity.elements.birth.readOnly = ambiguous;
-    $('matched').nextElementSibling.textContent = plan.sample ? 'I reviewed the fictional passport fields.' : 'I checked the name, number, dates and other details against my passport.';
+    $('matched').nextElementSibling.textContent = plan.sample ? 'I checked the sample passport details.' : 'I checked all six fields against my passport.';
     $('retain').hidden = plan.sample || saved;
     saving();
   }
@@ -273,16 +273,16 @@
     const phrase = $('unlock').elements.key.value;
     clearSecrets();
     const data = bridge ? Passport.validate(JSON.parse(await native('unlock')), today()) : await Passport.unlock(phrase, today());
-    if (plan === active) showPassport(data, 'Unlocked. Compare against your current passport.', {saved: true});
+    if (plan === active) showPassport(data, 'Unlocked. Check against your current passport.', {saved: true});
   }
   on('unlock', unlock);
   on('identity', async () => {
     const active = plan;
     const data = plan.sample ? Passport.parse(Passport.sample, today()) : Passport.validate(fields(identity), today());
     if (!plan.sample && data.number === exampleNumber) {
-      throw new Error('This is the example passport. Choose “Try a sample trip” instead.');
+      throw new Error('Use “Try a sample trip” for this example passport.');
     }
-    if (data.expiry < plan.arrival) throw new Error('The passport expires before arrival. Check your dates.');
+    if (data.expiry < plan.arrival) throw new Error('Your passport expires before arrival.');
     const retain = !$('retain').hidden && $('save').checked;
     if (retain) {
       const phrase = $('passphrase').value;
@@ -323,9 +323,9 @@
     $('finish').hidden = !plan.sample;
     $('later').hidden = plan.sample || draft.filing.open;
     let outcome = '';
-    if (plan.sample) outcome = plan.country === 'SG' ? 'End of demo. ICA requires the traveller’s current electronic health declaration. We never infer or prefill answers.' : 'End of demo. The sample cannot open or submit a registration.';
-    else if (draft.unsupported) outcome = 'The official form may not list this sex marker. Never substitute another one. Check with Malaysian Immigration.';
-    else if (!draft.filing.open) outcome = `Filing opens ${display(draft.filing.first)}. Set a reminder to review the current details then.`;
+    if (plan.sample) outcome = plan.country === 'SG' ? 'ICA requires your own current health declaration. This demo never fills it in.' : 'Samples can’t open or submit the MDAC form.';
+    else if (draft.unsupported) outcome = 'If the form omits your sex marker, ask Malaysian Immigration. Don’t choose a different one.';
+    else if (!draft.filing.open) outcome = `Filing opens ${display(draft.filing.first)}. Check your details then.`;
     $('outcome').textContent = outcome;
     step('review');
   }
@@ -337,7 +337,7 @@
     if (!$('confirmed').checked) return revoke();
     if (today() !== reviewedOn) {
       step('details');
-      tell('The date changed. Review again before continuing.');
+      tell('The date changed. Review your trip again.');
       return;
     }
     const {url} = Journey.prepare(plan);
@@ -352,7 +352,7 @@
       preview();
       if (!$('review').hidden) {
         step('details');
-        tell('A new day has started. Review your trip again.');
+        tell('The date changed. Review your trip again.');
       }
       watchDate();
     }, next - Date.now() + 100);
@@ -382,10 +382,10 @@
     tell('Saved passport and current session cleared.');
   });
   function remind() {
-    const {first, open} = windowFor(arrival.value);
+    const {first} = windowFor(arrival.value);
     const later = Date.parse(`${first}T09:00:00+08:00`) > Date.now();
     $('timing').textContent = later ? `Review on ${display(first)} at 09:00 (UTC+8).` :
-      `The window is ${open ? 'open' : 'approaching'}. Set a reminder for ${bridge ? 'one minute' : 'five minutes'} from now.`;
+      `Review in ${bridge ? 'one minute' : 'five minutes'}.`;
     openDialog('reminder');
   }
   on('remind', remind);
@@ -401,7 +401,7 @@
     a.href = url;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    tell('Open review.ics and save the event to activate your reminder.');
+    tell('Open review.ics and save the event.');
   });
 
   window.startMalaysia = date => {
@@ -411,7 +411,7 @@
     try {
       if (windowFor(date).open) {
         begin(false);
-        tell(`Malaysia · ${display(date)}. Check the date before continuing.`);
+        tell(`Check your arrival date: ${display(date)}.`);
       } else remind();
     } catch (error) { tell(error.message, true); }
   };
@@ -422,8 +422,8 @@
     $('web-shortcut').hidden = true;
     $('native-shortcut').hidden = false;
     $('schedule').textContent = 'Set local reminder';
-    $('calendar-info').textContent = 'A local iPhone notification opens this trip. No passport details appear in the notification.';
-    $('storage-info').textContent = 'Only a passport you choose to save goes into this iPhone’s Keychain. Device authentication is required to read or erase it.';
+    $('calendar-info').textContent = 'Tap the iPhone alert to open this trip. The alert shows no passport details.';
+    $('storage-info').textContent = 'If you save a passport, it stays in this iPhone’s Keychain. Authenticate to read or delete it.';
     native('ready').catch(() => tell('Could not load the shortcut. Choose your trip here.', true));
   } else {
     function openShortcut() {

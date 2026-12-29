@@ -12,13 +12,13 @@ const samples = {
     name: 'foodpanda', campaign: 'Dinner · Stacked offers', price: 1500,
     discounts: [['Restaurant offer', 200], ['pandapro', 150]], customerFees: 250,
     promoCharge: 200, refund: 0, commission: 300, fees: 50, payout: 950, cost: 420,
-    funding: 'The printed ticket shows only the S$2 offer. The statement confirms S$2 in total promo charges, but doesn’t name the pandapro sponsor. Check the campaign terms before assigning either discount.'
+    funding: 'The printed ticket shows only S$2 off. The S$2 promo charge doesn’t tell you who funded pandapro.'
   },
   grab: {
     name: 'GrabFood', campaign: 'Lunch · Shared offer', price: 1450,
     discounts: [['Lunch offer', 250]], customerFees: 180,
     promoCharge: 150, refund: 100, commission: 290, fees: 40, payout: 870, cost: 420,
-    funding: 'In this example the campaign statement splits the S$2.50 offer: S$1.50 from the outlet and S$1 from the platform. A S$1 merchant-funded refund came after checkout.'
+    funding: 'You covered S$1.50 of the discount, GrabFood S$1. You later refunded S$1.'
   }
 };
 
@@ -79,7 +79,7 @@ function showOrder() {
   ]);
   // Strictly positive uplift: matching walk-in contribution is only a tie.
   const newNeeded = deliveries - Math.ceil(deliveries * contribution / counterMargin) + 1;
-  el('threshold').innerHTML = `At least <strong>${newNeeded} of ${deliveries}</strong> deliveries need to be new sales for this offer to earn you more.`;
+  el('threshold').innerHTML = `You keep more if at least <strong>${newNeeded} of ${deliveries}</strong> orders are new.`;
   el('funding').textContent = order.funding;
   compare();
 }
@@ -89,7 +89,7 @@ slider.addEventListener('input', compare);
 showOrder();
 setupOrders(money);
 
-const request = 'Hi, I’m interested in the S$99/month daily price scans for GrabFood and foodpanda at restaurants.offline.sg. I’m available at:';
+const request = 'Hi, can we discuss daily GrabFood and foodpanda price scans at S$99/month? I’m free at:';
 const share = el('share');
 share.href = 'https://wa.me/?text=' + encodeURIComponent(request);
 share.hidden = false;
@@ -98,11 +98,11 @@ el('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(request);
     manual.hidden = true;
-    el('feedback').textContent = 'Copied. Paste into your reply and add two times. Nothing has been sent.';
+    el('feedback').textContent = 'Copied. Add two times you’re free before sending.';
   } catch {
     manual.value = request;
     manual.hidden = false;
     manual.select();
-    el('feedback').textContent = 'Copy this request into your reply and add two times.';
+    el('feedback').textContent = 'Copy the text below and add two times.';
   }
 });

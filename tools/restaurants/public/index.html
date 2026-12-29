@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Do delivery apps add sales or cost you margin? | offline.sg</title>
-  <meta name="description" content="Compare GrabFood and foodpanda orders with walk-ins. Find out how many sales need to be new for a delivery promotion to pay off. For Singapore restaurants.">
+  <title>Delivery margins for Singapore restaurants | offline.sg</title>
+  <meta name="description" content="How many new orders do you need for a GrabFood or foodpanda offer to beat walk-in sales?">
   <link rel="canonical" href="https://restaurants.offline.sg/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/theme.js"></script>
@@ -27,8 +27,8 @@
       <section class="hero" aria-labelledby="headline">
         <div>
           <p class="eyebrow"><span aria-hidden="true">&gt;_</span> Singapore restaurants</p>
-          <h1 id="headline">More deliveries.<br><span>More profit?</span></h1>
-          <p class="lead">Do GrabFood and foodpanda bring in new sales or replace higher-margin walk-ins?</p>
+          <h1 id="headline">Does delivery<br><span>pay off?</span></h1>
+          <p class="lead">Compare walk-in, GrabFood and foodpanda margins on the same dish.</p>
           <nav class="actions" aria-label="Explore the restaurant pilot">
             <a class="primary" href="#calculator">Try the calculator <span aria-hidden="true">↓</span></a>
             <a class="t-link" href="#pricing">See pricing</a>
@@ -40,7 +40,7 @@
       <section class="block" id="calculator" aria-labelledby="question">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Margin calculator <span class="note">/ Sample figures, not live prices</span></p>
+            <p class="eyebrow">Margin calculator <span class="note">/ Sample figures only</span></p>
             <h2 id="question">What do 10 deliveries add?</h2>
           </div>
           <fieldset class="switch" id="channels">
@@ -49,7 +49,7 @@
             <label><input type="radio" name="channel" value="grab"><span>GrabFood</span></label>
           </fieldset>
         </div>
-        <noscript>Enable JavaScript to compare the sample orders and try the ordering preview.</noscript>
+        <noscript>Enable JavaScript for the calculator and order demo.</noscript>
         <div class="comparison">
           <div class="ticket">
             <div class="row"><h3>Chicken rice set</h3><span class="note" id="campaign"></span></div>
@@ -58,7 +58,7 @@
               <tbody id="amounts"></tbody>
             </table>
             <details>
-              <summary>Receipt &amp; settlement breakdown</summary>
+              <summary>Receipt and payout</summary>
               <div class="breakdown">
                 <h4>Customer receipt</h4>
                 <dl id="receipt"></dl>
@@ -73,7 +73,7 @@
               <h3><label for="replaced">Walk-ins replaced</label></h3>
               <output for="replaced" id="count"></output>
             </div>
-            <p id="assumption">Without the app, how many of these 10 orders would you have served in person?</p>
+            <p id="assumption">How many customers would have walked in without the app?</p>
             <input type="range" min="0" max="10" value="7" id="replaced" aria-describedby="assumption">
             <div class="row note"><span>0 · All new</span><span>10 · All replaced</span></div>
             <div class="results" aria-live="polite" aria-atomic="true">
@@ -82,12 +82,12 @@
             </div>
             <p class="threshold" id="threshold"></p>
             <details>
-              <summary>How the maths works</summary>
+              <summary>How we calculate this</summary>
               <div class="breakdown">
                 <p id="sales-formula"></p>
                 <p id="margin-formula"></p>
-                <p>Sales are food revenue after outlet-funded discounts and refunds, before commission and fees. Contribution is the payout less food and packaging, before labour, rent and other overheads.</p>
-                <p>This compares the same dish with and without delivery. The slider is an assumption, not a measured loss of walk-ins.</p>
+                <p>Sales = menu price minus your discounts and refunds, before fees and commission.</p>
+                <p>Contribution = payout minus food and packaging, before labour, rent and other overheads.</p>
               </div>
             </details>
           </div>
@@ -100,25 +100,25 @@
         <div class="pilot">
           <div class="offer">
             <p class="price-giant">S$99 <small>/ month</small></p>
-            <p>Compare your walk-in menu with GrabFood and foodpanda every day. See which prices and checkout offers changed.</p>
+            <p>Track GrabFood and foodpanda prices and checkout offers against your walk-in menu.</p>
             <div class="actions">
               <button type="button" id="copy" class="primary">Copy pilot request</button>
               <a class="t-link" id="share" hidden target="_blank" rel="noopener noreferrer">Choose WhatsApp chat ↗</a>
             </div>
-            <p class="note" id="feedback" role="status">Send it to the person who shared this page. Leave out customer details and receipts.</p>
+            <p class="note" id="feedback" role="status">Reply to whoever shared this page. Leave out receipts and customer details.</p>
             <textarea aria-label="Pilot request to copy" id="manual" hidden readonly rows="5"></textarea>
           </div>
           <div>
             <ol>
-              <li><h3>Start with 10 real orders</h3><p>Match local checkout prices and receipts to payouts, promo funding and food costs. We use only records shared with consent.</p></li>
-              <li><h3>Compare similar shifts</h3><p>Ten orders show what you kept, not who would have walked in. Compare shifts with and without the app or offer. Without a fair comparison, we report only the break-even point.</p></li>
-              <li><h3>Decide which offers to keep</h3><p>Check what your reports already cover. Look for changes in sales and contribution by dish, time, channel and campaign.</p></li>
+              <li><h3>Check 10 orders</h3><p>With permission, we match receipts to payouts, promo charges and food costs.</p></li>
+              <li><h3>Compare shifts with and without the offer</h3><p>Without similar shifts, we can only say how many new orders you need.</p></li>
+              <li><h3>Choose which offers to keep</h3><p>Compare sales and contribution by dish, shift, app and promotion.</p></li>
             </ol>
             <details>
-              <summary>What can foodpanda already tell me?</summary>
+              <summary>Who paid for the pandapro discount?</summary>
               <div class="breakdown">
-                <p>Promotion reports cover orders, revenue and customer acquisition. Eligible partners may see the final order total via API. A discount sponsor field is documented for shops, not necessarily restaurants.</p>
-                <p>We haven’t verified what a Singapore restaurant can see about stacked pandapro offers. A missing line on a printed receipt doesn’t establish who paid or mean there was an error.</p>
+                <p>A missing receipt line doesn’t prove a billing error. Check the campaign terms and your payout.</p>
+                <p>foodpanda reports orders, revenue and new customers. Its API lists sponsors for shops. We haven’t confirmed that for Singapore restaurants combining offers.</p>
               </div>
             </details>
           </div>
@@ -126,12 +126,12 @@
       </section>
 
       <section class="block" id="ordering" aria-labelledby="direct-title">
-        <p class="eyebrow">Ordering preview</p>
-        <h2 id="direct-title">Direct booking &amp; takeaway</h2>
-        <p>First, count missed calls over three busy shifts. How many callers wanted a table or takeaway when you still had room? If the kitchen was already full, another order channel won’t help.</p>
+        <p class="eyebrow">Ordering demo</p>
+        <h2 id="direct-title">Table bookings &amp; takeaway</h2>
+        <p>Over three busy shifts, how many calls did you miss while you still had tables or takeaway slots?</p>
         <details class="ordering-demo">
-          <summary>Try a sample booking or takeaway order</summary>
-          <p>Guests, staff and AI agents would share one menu, order book, table availability and collection schedule. This example stays in your tab. Nothing is booked or sent.</p>
+          <summary>Try a booking or takeaway</summary>
+          <p>Guests, staff and AI agents share one menu and order book. Demo only: nothing leaves this tab.</p>
           <div class="order-grid">
             <div>
               <fieldset class="switch" id="services">
