@@ -12,6 +12,8 @@ const when = iso => `${date.format(new Date(iso))} SGT`;
 const storageKey = 'procure.workspace.v1';
 let workspace = { policy: initialPolicy, requests: [] };
 let current;
+let stored = null;
+let viewVersion = 0;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -30,17 +32,28 @@ function storageWarning() {
   byId('storage-status').textContent = 'Unsaved · SGD';
 }
 
-try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved) workspace = JSON.parse(saved);
-} catch (error) {
-  if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error;
-  storageWarning();
+function load() {
+  if (!byId('storage-warning').hidden) return false;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === stored) return false;
+    workspace = saved ? JSON.parse(saved) : { policy: initialPolicy, requests: [] };
+    stored = saved;
+    return true;
+  } catch (error) {
+    if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error;
+    storageWarning();
+    return false;
+  }
 }
 
 function save() {
+  viewVersion++;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(workspace));
+    if (!byId('storage-warning').hidden && localStorage.getItem(storageKey) !== stored) return;
+    const data = JSON.stringify(workspace);
+    localStorage.setItem(storageKey, data);
+    stored = data;
     byId('storage-warning').hidden = true;
     byId('storage-status').textContent = 'Local preview · SGD';
   } catch (error) {
@@ -49,13 +62,38 @@ function save() {
   }
 }
 
-window.addEventListener('storage', event => {
-  if (event.key !== storageKey && event.key !== null) return;
-  if (!byId('storage-warning').hidden) return;
-  workspace = event.newValue ? JSON.parse(event.newValue) : { policy: initialPolicy, requests: [] };
+function sync() {
+  const policy = workspace.policy;
+  if (!load()) return;
+  if (current) {
+    const index = workspace.requests.findIndex(item => item.id === current.id);
+    if (JSON.stringify(workspace.requests[index]) === JSON.stringify(current)) {
+      // The open form and its Remove buttons still refer to these objects.
+      workspace.requests[index] = current;
+      return renderCounts();
+    }
+  } else if (byId('policy').hidden || JSON.stringify(policy) === JSON.stringify(workspace.policy)) {
+    return renderCounts();
+  }
   render();
   notify('Updated in another tab. Check the latest details.');
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === storageKey || event.key === null) sync();
 });
+
+// Serialize read-modify-write across tabs. Never apply a queued action to a
+// different record, price or draft than the one the user acted on.
+function update(change) {
+  const version = viewVersion;
+  const apply = () => {
+    sync();
+    if (version === viewVersion) change();
+  };
+  if (navigator.locks && byId('storage-warning').hidden) navigator.locks.request(storageKey, apply);
+  else apply();
+}
 
 function renderList(approvals, pending) {
   byId('list-heading').textContent = approvals ? 'Approvals' : 'Purchase requests';
@@ -102,11 +140,11 @@ function quoteRow(offer, index) {
     const remove = element('button', 'Remove', 't-link');
     remove.type = 'button';
     remove.setAttribute('aria-label', `Remove price from ${offer.seller}`);
-    remove.addEventListener('click', () => {
+    remove.addEventListener('click', () => update(() => {
       current.quotes.splice(current.quotes.indexOf(offer), 1);
       save();
       render();
-    });
+    }));
     meta.append(remove);
   }
   row.append(meta);
@@ -165,16 +203,22 @@ function renderRecord() {
   if (decision) byId('decision').textContent = `${decision.result} by ${decision.reviewer} · ${when(decision.created)}\n${decision.notes}`;
 }
 
+function renderCounts() {
+  const pending = workspace.requests.filter(item => assess(item).needsApproval);
+  byId('request-count').textContent = workspace.requests.length;
+  byId('approval-count').textContent = pending.length;
+  if (!byId('list').hidden) renderList(location.hash === '#approvals', pending);
+}
+
 function render() {
+  viewVersion++;
   notify('');
   copyFeedback.remove();
   const route = location.hash.slice(1) || 'new';
   current = route.startsWith('request/') ? workspace.requests.find(item => item.id === route.slice(8)) : null;
   const page = current ? 'record' : route === 'policy' || route === 'new' ? route : 'list';
-  const pending = workspace.requests.filter(item => assess(item).needsApproval);
-  byId('request-count').textContent = workspace.requests.length;
-  byId('approval-count').textContent = pending.length;
   for (const id of ['new', 'list', 'record', 'policy']) byId(id).hidden = id !== page;
+  renderCounts();
   const tab = page === 'record' ? 'requests' : route;
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === `#${tab}`) link.setAttribute('aria-current', 'page');
@@ -182,9 +226,9 @@ function render() {
   }
   byId('workspace').classList.toggle('request-page', page === 'new');
   byId('page-title').textContent = page === 'new' ? 'Request items' : 'Purchase requests';
-  if (page === 'list') renderList(route === 'approvals', pending);
   if (page === 'record') renderRecord();
   if (page === 'policy') {
+    settings.reset();
     const { cap, threshold, approver } = workspace.policy;
     settings.elements.cap.value = (cap / 100).toFixed(2);
     settings.elements.threshold.value = (threshold / 100).toFixed(2);
@@ -197,26 +241,43 @@ function invalid(field, message) {
   field.reportValidity();
 }
 
-for (const form of document.forms) {
+function onSave(form, action) {
   const clearErrors = () => {
     for (const field of form.elements) field.setCustomValidity('');
   };
-  form.addEventListener('input', clearErrors);
+  form.addEventListener('input', () => {
+    viewVersion++;
+    clearErrors();
+  });
   form.addEventListener('reset', clearErrors);
+
+  function submit(result) {
+    for (const field of form.elements) {
+      if (field.required && !field.value.trim()) return invalid(field, 'Enter a value, not just spaces.');
+    }
+    update(() => action(result));
+  }
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    for (const field of form.elements) {
-      if (field.required && !field.value.trim()) {
-        invalid(field, 'Enter a value, not just spaces.');
-        event.stopImmediatePropagation();
-        break;
-      }
-    }
+    if (form !== review) submit();
   });
+  // An implicit form submission must never choose an irreversible decision.
+  if (form === review) {
+    for (const button of form.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        if (form.reportValidity()) submit(button.value);
+      });
+    }
+  }
 }
 
+intake.elements.limit.addEventListener('invalid', event => {
+  byId('extra').open = true;
+  event.target.setCustomValidity('Enter S$0.01 to S$999,999.99 with up to two decimal places, or leave it blank.');
+});
 intake.addEventListener('input', () => notify(''));
-intake.addEventListener('submit', () => {
+onSave(intake, () => {
   const { part, requester, limit } = intake.elements;
   const request = {
     id: crypto.randomUUID(), created: now(), requester: requester.value.trim(), part: part.value.trim(),
@@ -234,7 +295,7 @@ intake.addEventListener('submit', () => {
   byId('notice').append(share);
 });
 
-settings.addEventListener('submit', () => {
+onSave(settings, () => {
   const { cap, threshold, approver } = settings.elements;
   if (cents(threshold) > cents(cap)) return invalid(threshold, 'Enter the company limit or less.');
   workspace.policy = { cap: cents(cap), threshold: cents(threshold), approver: approver.value.trim() };
@@ -242,7 +303,7 @@ settings.addEventListener('submit', () => {
   if (byId('storage-warning').hidden) notify('Limits saved for new requests.');
 });
 
-quote.addEventListener('submit', () => {
+onSave(quote, () => {
   const { seller, unit, shipping, url } = quote.elements;
   if (url.value && new URL(url.value).protocol !== 'https:') return invalid(url, 'Use a link starting with https://');
   addQuote(current, { seller: seller.value.trim(), unit: cents(unit), shipping: cents(shipping), url: url.value.trim(), created: now() });
@@ -251,13 +312,13 @@ quote.addEventListener('submit', () => {
   byId('stage').scrollIntoView({ block: 'nearest' });
 });
 
-review.addEventListener('submit', event => {
+onSave(review, result => {
   const { reviewer, notes } = review.elements;
   const { needsApproval } = assess(current);
   if (needsApproval && reviewer.value.trim().toLowerCase() === current.requester.toLowerCase()) {
     return invalid(reviewer, 'Someone else needs to review this request.');
   }
-  current.decision = { result: event.submitter.value, reviewer: reviewer.value.trim(), notes: notes.value.trim(), created: now() };
+  current.decision = { result, reviewer: reviewer.value.trim(), notes: notes.value.trim(), created: now() };
   save();
   render();
   byId('stage').scrollIntoView({ block: 'nearest' });
@@ -273,9 +334,11 @@ byId('repeat').addEventListener('click', () => {
 });
 byId('delete').addEventListener('click', () => {
   if (!confirm(`Delete ${reference(current)}, including prices and decisions?`)) return;
-  workspace.requests.splice(workspace.requests.indexOf(current), 1);
-  save();
-  location.hash = 'requests';
+  update(() => {
+    workspace.requests.splice(workspace.requests.indexOf(current), 1);
+    save();
+    location.hash = 'requests';
+  });
 });
 
 const copyFeedback = element('output', ' Copied', 'p-ok');
@@ -308,4 +371,5 @@ window.addEventListener('hashchange', () => {
   render();
   window.scrollTo(0, 0);
 });
+load();
 render();

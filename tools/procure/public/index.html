@@ -7,6 +7,8 @@
   <meta name="description" content="Write down what you need for work and save the request to share with your team.">
   <link rel="canonical" href="https://procure.offline.sg/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/UbuntuMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/UbuntuMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/operators.css">
@@ -138,7 +140,7 @@
                   <label class="wide">Notes <span class="p-muted">(optional)</span><textarea name="notes" rows="2" maxlength="600"></textarea></label>
                 </div>
                 <div class="result">
-                  <div class="choices"><button class="primary" value="Approved" type="submit">Approve</button><button class="secondary" value="Declined" type="submit">Decline</button></div>
+                  <div class="choices"><button class="primary" value="Approved" type="button">Approve</button><button class="secondary" value="Declined" type="button">Decline</button></div>
                   <p class="fine">This locks the prices. Nothing is ordered or paid.</p>
                 </div>
               </form>

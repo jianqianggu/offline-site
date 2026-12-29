@@ -34,7 +34,7 @@ export function assess(request) {
   const flags = [];
   if (limit !== null && cost > limit) flags.push(`${money(cost - limit)} over budget`);
   if (cost > policy.cap) flags.push(`${money(cost - policy.cap)} over the company limit`);
-  if (cost > policy.threshold && !flags.length) flags.push(`Approval needed over ${money(policy.threshold)}`);
+  if (!decision && cost > policy.threshold && !flags.length) flags.push(`Approval needed over ${money(policy.threshold)}`);
   const needsApproval = !decision && flags.length > 0;
   const stage = decision?.result ?? (needsApproval ? 'Needs approval' : 'Suggested choice');
   return { stage, best, cost, flags, needsApproval };
