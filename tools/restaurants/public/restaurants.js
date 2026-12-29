@@ -87,4 +87,13 @@ function showOrder() {
 el('channels').addEventListener('change', showOrder);
 slider.addEventListener('input', compare);
 showOrder();
-setupOrders(money);
+const updateOrders = setupOrders(money);
+
+// History traversal can restore controls after pageshow without firing change.
+window.addEventListener('pageshow', event => {
+  if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type === 'navigate') return;
+  setTimeout(() => {
+    showOrder();
+    updateOrders();
+  }, 0);
+});

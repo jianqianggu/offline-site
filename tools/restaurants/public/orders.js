@@ -11,6 +11,7 @@ export function setupOrders(money) {
   };
   const dish = el('dish');
   const quantity = el('quantity');
+  const add = el('add');
   const book = [];
   const slots = serviceSlots.takeaway.map((_, index) => {
     const label = document.createElement('label');
@@ -32,6 +33,7 @@ export function setupOrders(money) {
   function update() {
     const kind = service();
     const takeaway = kind === 'takeaway';
+    if (quantity.selectedIndex < 0) quantity.value = takeaway ? '1' : '2';
     const qty = Number(quantity.value);
     // Derive both stock and capacity from the same in-memory order book.
     const available = serviceSlots[kind].map(([, limit]) => limit);
@@ -59,7 +61,6 @@ export function setupOrders(money) {
     });
     const first = slots.find(radio => !radio.disabled);
     if (first && !slots.some(radio => radio.checked)) first.checked = true;
-    const add = el('add');
     const remaining = stock[dish.selectedIndex] ?? 0;
     add.disabled = !first || (takeaway && remaining < qty);
     if (!first) add.textContent = `No slot for ${qty}`;
@@ -74,28 +75,36 @@ export function setupOrders(money) {
   });
   quantity.addEventListener('change', update);
   dish.addEventListener('change', update);
-  el('add').addEventListener('click', () => {
+  add.addEventListener('click', () => {
     const kind = service();
     const slot = slots.findIndex(radio => radio.checked);
     const qty = Number(quantity.value);
-    book.push({ kind, slot, qty, dish: dish.selectedIndex });
+    const dishIndex = dish.selectedIndex;
+    // Revalidate before committing. Never book a replacement slot or dish silently.
+    update();
+    if (add.disabled || !qty || !slots[slot]?.checked ||
+        (kind === 'takeaway' && dishIndex !== dish.selectedIndex)) return;
+    book.push({ kind, slot, qty, dish: dishIndex });
     const line = document.createElement('li');
-    const item = kind === 'table' ? `Table for ${qty}` : `${qty} × ${menu[dish.selectedIndex].name}`;
+    const item = kind === 'table' ? `Table for ${qty}` : `${qty} × ${menu[dishIndex].name}`;
     line.textContent = `${serviceSlots[kind][slot][0]} · ${item}`;
     el('orders').append(line);
     el('order-status').textContent = `Added #${book.length} to this demo only.`;
     update();
   });
-  function reset() {
+  function clearBook() {
     book.length = 0;
-    el('services').querySelector('[value="takeaway"]').checked = true;
-    dish.selectedIndex = 0;
-    quantity.value = '1';
-    slots.forEach(radio => { radio.checked = false; });
     el('orders').replaceChildren();
     el('order-status').textContent = 'No sample orders or bookings yet.';
     update();
   }
-  el('reset').addEventListener('click', reset);
-  reset();
+  el('reset').addEventListener('click', () => {
+    el('services').querySelector('[value="takeaway"]').checked = true;
+    dish.selectedIndex = 0;
+    quantity.value = '1';
+    slots.forEach(radio => { radio.checked = false; });
+    clearBook();
+  });
+  clearBook();
+  return update;
 }
