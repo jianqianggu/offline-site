@@ -1,4 +1,4 @@
-import { initialPolicy, money, total, reference, searchBrief, addQuote, assess, approvalText } from './purchasing.js';
+import { initialPolicy, money, total, reference, searchBrief, addQuote, assess, requestText, approvalText } from './purchasing.js';
 
 const byId = id => document.getElementById(id);
 const intake = byId('intake');
@@ -26,7 +26,7 @@ function notify(text) {
 
 function storageWarning() {
   byId('storage-warning').hidden = false;
-  byId('storage-warning').textContent = 'Storage unavailable. Changes are only in this tab. Export your records before leaving.';
+  byId('storage-warning').textContent = 'Can’t save here. Download your records before closing this tab.';
   byId('storage-status').textContent = 'Unsaved · SGD';
 }
 
@@ -63,10 +63,10 @@ function budgetPreview() {
   const entered = limit.validity.valid && quantity.validity.valid;
   const spend = entered ? Math.min(cents(limit), cap) : cap;
   const each = entered ? Math.floor(spend / quantity.valueAsNumber) : cap;
-  byId('budget-label').textContent = entered ? 'Maximum per unit' : 'Company limit per request';
+  byId('budget-label').textContent = entered ? 'Budget per item' : 'Company spending limit';
   byId('budget').textContent = money(each);
-  const terms = [`${approver} approval above ${money(threshold)}.`];
-  if (entered) terms.unshift(`${money(spend)} for ${quantity.valueAsNumber} including GST and delivery.`);
+  const terms = [`Approval over ${money(threshold)}: ${approver}`];
+  if (entered) terms.unshift(`${money(spend)} total, including GST and delivery.`);
   if (entered && cents(limit) > cap) terms.unshift(`Company limit: ${money(cap)}.`);
   byId('breakdown-text').textContent = terms.join(' ');
 }
@@ -77,8 +77,8 @@ function renderList(approvals, pending) {
   rows.replaceChildren();
   byId('export').hidden = approvals || !workspace.requests.length;
   byId('list-info').textContent = approvals
-    ? 'Local review queue. Copy a request for your approver, then record their reply here.'
-    : 'Stored in this browser only. Export includes all quotes, policy limits and decisions in SGD cents.';
+    ? 'Share the request yourself, then save the reply here.'
+    : 'Saved in this browser only. Downloads show amounts in cents.';
   const records = approvals ? pending : workspace.requests;
   if (!records.length) {
     rows.append(element('p', approvals ? 'No requests need approval.' : 'No requests saved on this device.', 'row'));
@@ -104,7 +104,7 @@ function quoteRow(offer, index) {
   const meta = element('div', '', 'quote-line fine');
   meta.append(element('span', when(offer.created)));
   if (offer.url) {
-    const link = element('a', 'Listing ↗', 't-link');
+    const link = element('a', 'View item ↗', 't-link');
     link.href = offer.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -113,7 +113,7 @@ function quoteRow(offer, index) {
   if (!current.decision) {
     const remove = element('button', 'Remove', 't-link');
     remove.type = 'button';
-    remove.setAttribute('aria-label', `Remove ${offer.seller} quote`);
+    remove.setAttribute('aria-label', `Remove price from ${offer.seller}`);
     remove.addEventListener('click', () => {
       current.quotes.splice(current.quotes.indexOf(offer), 1);
       save();
@@ -129,13 +129,14 @@ function renderRecord() {
   const { part, specs, quantity, requester, limit, policy, decision, quotes } = current;
   byId('record-id').textContent = reference(current);
   byId('part').textContent = part;
+  byId('specs').hidden = !specs;
   byId('specs').textContent = specs;
-  byId('saved-date').textContent = `Prepared ${when(current.created)}`;
+  byId('saved-date').textContent = `Created ${when(current.created)}`;
   const summary = byId('summary');
   summary.replaceChildren();
   for (const [name, value] of [
-    ['Requested by', requester], ['Quantity', quantity], ['Spending limit', money(limit)],
-    ['Company limit', money(policy.cap)], ['Approval', `${policy.approver} above ${money(policy.threshold)}`]
+    ['Requested by', requester], ['Quantity', quantity], ['Total budget', money(limit)],
+    ['Company limit', money(policy.cap)], ['Approval', `${policy.approver} for totals over ${money(policy.threshold)}`]
   ]) summary.append(element('dt', name), element('dd', value));
 
   const { stage, best, cost, flags, needsApproval } = assess(current);
@@ -144,8 +145,8 @@ function renderRecord() {
   byId('estimate').hidden = !best;
   byId('quote-count').textContent = quotes.length ? `(${quotes.length})` : '';
   byId('quote-info').textContent = best
-    ? 'Manual quotes · lowest delivered total first, including GST.'
-    : 'No quotes yet. Prices from previous requests are never reused.';
+    ? 'Lowest total first, including GST and delivery.'
+    : 'No prices yet. Each request starts fresh.';
   byId('shortlist').replaceChildren();
   byId('remaining').replaceChildren();
   byId('others').hidden = quotes.length <= 3;
@@ -161,16 +162,15 @@ function renderRecord() {
   quote.reset();
   review.reset();
   if (!best) {
-    byId('advice').textContent = 'The mobile agent isn’t connected. Check retailer apps for this request and enter the quotes below. Nothing was sent.';
+    byId('advice').textContent = 'Check a shopping app and enter the price below.';
     return;
   }
   quotes.forEach((offer, index) => byId(index < 3 ? 'shortlist' : 'remaining').append(quoteRow(offer, index)));
   byId('estimate').textContent = money(cost);
-  const label = cost > Math.min(limit, policy.cap) ? 'No quote within budget. Lowest price' : 'Best delivered price';
   const compare = quotes.length > 1 ? total(quotes[1], quantity) - cost : null;
-  const comparison = compare === null ? 'One quote so far.' : compare === 0 ? 'Tied for lowest price.' : `${money(compare)} below the next quote.`;
-  const route = needsApproval ? ` Review with ${policy.approver}.` : '';
-  byId('advice').textContent = `${label}: ${best.seller}. ${comparison}${route}`;
+  const comparison = compare === null ? 'Only price so far.' : compare === 0 ? 'Tied for lowest total.' : `${money(compare)} less than the next price.`;
+  const route = needsApproval ? ` Approval by: ${policy.approver}` : '';
+  byId('advice').textContent = `${best.seller} · ${comparison}${route}`;
   if (decision) byId('decision').textContent = `${decision.result} by ${decision.reviewer} · ${when(decision.created)}\n${decision.notes}`;
 }
 
@@ -223,8 +223,20 @@ for (const form of document.forms) {
   });
 }
 
-intake.addEventListener('input', budgetPreview);
-intake.addEventListener('reset', () => queueMicrotask(budgetPreview));
+for (const example of intake.querySelectorAll('.examples button')) {
+  example.addEventListener('click', () => {
+    const field = intake.elements.part;
+    field.value = example.textContent;
+    field.setCustomValidity('');
+    field.focus();
+  });
+}
+intake.elements.limit.addEventListener('input', budgetPreview);
+intake.elements.quantity.addEventListener('input', budgetPreview);
+intake.addEventListener('reset', () => {
+  byId('extra').open = false;
+  queueMicrotask(budgetPreview);
+});
 intake.addEventListener('submit', () => {
   const { part, specs, requester, quantity, limit } = intake.elements;
   const request = {
@@ -240,15 +252,15 @@ intake.addEventListener('submit', () => {
 
 settings.addEventListener('submit', () => {
   const { cap, threshold, approver } = settings.elements;
-  if (cents(threshold) > cents(cap)) return invalid(threshold, 'Use an amount no higher than the company limit.');
+  if (cents(threshold) > cents(cap)) return invalid(threshold, 'Enter the company limit or less.');
   workspace.policy = { cap: cents(cap), threshold: cents(threshold), approver: approver.value.trim() };
   save();
-  if (byId('storage-warning').hidden) notify('Policy saved for new requests.');
+  if (byId('storage-warning').hidden) notify('Limits saved for new requests.');
 });
 
 quote.addEventListener('submit', () => {
   const { seller, unit, shipping, url } = quote.elements;
-  if (url.value && new URL(url.value).protocol !== 'https:') return invalid(url, 'Use an HTTPS listing link.');
+  if (url.value && new URL(url.value).protocol !== 'https:') return invalid(url, 'Use a link starting with https://');
   addQuote(current, { seller: seller.value.trim(), unit: cents(unit), shipping: cents(shipping), url: url.value.trim(), created: now() });
   save();
   render();
@@ -259,7 +271,7 @@ review.addEventListener('submit', event => {
   const { reviewer, notes } = review.elements;
   const { needsApproval } = assess(current);
   if (needsApproval && reviewer.value.trim().toLowerCase() === current.requester.toLowerCase()) {
-    return invalid(reviewer, 'An exception needs a reviewer other than the requester.');
+    return invalid(reviewer, 'Someone else needs to review this request.');
   }
   current.decision = { result: event.submitter.value, reviewer: reviewer.value.trim(), notes: notes.value.trim(), created: now() };
   save();
@@ -270,11 +282,12 @@ review.addEventListener('submit', event => {
 byId('repeat').addEventListener('click', () => {
   intake.reset();
   for (const field of ['part', 'specs', 'quantity', 'requester']) intake.elements[field].value = current[field];
+  byId('extra').open = Boolean(current.specs);
   intake.elements.limit.value = (current.limit / 100).toFixed(2);
   location.hash = 'new';
 });
 byId('delete').addEventListener('click', () => {
-  if (!confirm(`Delete ${reference(current)} and its quotes and decision from this browser?`)) return;
+  if (!confirm(`Delete ${reference(current)}, including prices and decisions?`)) return;
   workspace.requests.splice(workspace.requests.indexOf(current), 1);
   save();
   location.hash = 'requests';
@@ -295,6 +308,7 @@ async function copy(button, text) {
   button.after(copyFeedback);
   copyTimer = setTimeout(() => copyFeedback.remove(), 1800);
 }
+byId('copy-request').addEventListener('click', event => copy(event.currentTarget, requestText(current)));
 byId('copy-brief').addEventListener('click', event => copy(event.currentTarget, JSON.stringify(searchBrief(current), null, 2)));
 byId('copy-review').addEventListener('click', event => copy(event.currentTarget, approvalText(current)));
 byId('export').addEventListener('click', () => {

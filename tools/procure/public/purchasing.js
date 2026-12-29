@@ -14,7 +14,7 @@ export function searchBrief({ id, part, specs, quantity, limit, policy }) {
     destination: 'SG',
     currency: 'SGD',
     maxTotalCents: Math.min(limit, policy.cap),
-    instructions: 'Check retailer shopping apps live for this request. Verify specifications and stock for the full quantity. Return up to three matches with seller, app, listing link, time checked, GST-inclusive unit price and delivery fee. Flag any missing costs. Do not add to a cart, order or pay.'
+    instructions: 'Use the item name or description as given. A part number is optional. If the meaning is unclear, ask before guessing. Check shopping apps live for this request. Match any details provided and check stock for the full quantity. Return up to three matches with seller, app, link, time checked, price each including GST and delivery fee. Flag missing costs. Do not add to a cart, order or pay.'
   };
 }
 
@@ -28,27 +28,30 @@ export function addQuote({ quotes, quantity }, offer) {
 
 export function assess(request) {
   const { quotes, quantity, policy, limit, decision } = request;
-  if (!quotes.length) return { stage: 'Brief ready', flags: [] };
+  if (!quotes.length) return { stage: 'Ready to compare', flags: [] };
   const best = quotes[0];
   const cost = total(best, quantity);
   const flags = [];
-  if (cost > limit) flags.push(`${money(cost - limit)} over the request budget`);
+  if (cost > limit) flags.push(`${money(cost - limit)} over budget`);
   if (cost > policy.cap) flags.push(`${money(cost - policy.cap)} over the company limit`);
-  if (cost > policy.threshold && !flags.length) flags.push(`Above the ${money(policy.threshold)} review threshold`);
+  if (cost > policy.threshold && !flags.length) flags.push(`Approval needed over ${money(policy.threshold)}`);
   const needsApproval = !decision && flags.length > 0;
-  const stage = decision?.result ?? (needsApproval ? 'Needs approval' : 'Draft recommendation');
+  const stage = decision?.result ?? (needsApproval ? 'Needs approval' : 'Suggested choice');
   return { stage, best, cost, flags, needsApproval };
+}
+
+export function requestText({ part, specs, quantity, limit }) {
+  return [`${quantity} × ${part}`, specs, `Budget: ${money(limit)} including GST and delivery.`].filter(Boolean).join('\n');
 }
 
 export function approvalText(request) {
   const { best, cost, flags } = assess(request);
   return [
     `For ${request.policy.approver} · ${reference(request)} · ${request.requester}`,
-    `${request.quantity} × ${request.part} — ${request.specs}`,
-    `Lowest delivered quote: ${best.seller}, ${money(cost)} incl. GST and delivery.`,
-    `Recorded ${best.created}.`,
+    requestText(request),
+    `Lowest total: ${money(cost)} from ${best.seller}.`,
     best.url,
     ...flags,
-    'Please approve or decline this quote. No order has been placed.'
+    'Please approve or decline. Nothing has been ordered.'
   ].filter(Boolean).join('\n');
 }
