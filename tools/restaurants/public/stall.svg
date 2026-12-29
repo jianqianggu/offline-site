@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" shape-rendering="crispEdges">
+  <defs>
+    <g id="lantern">
+      <path fill="#9b482c" d="M7 0h2v8H7zM7 25h2v4H7z"/>
+      <path fill="#ffbd4f" d="M5 6h6v2H5zM5 23h6v2H5zM6 28h4v2H6z"/>
+      <path fill="#a52928" d="M4 8h8v1h2v3h2v8h-2v2h-2v1H4v-1H2v-2H0v-8h2V9h2zM6 30h4v5H9v1H8v-2H7v1H6z"/>
+      <path fill="#fa5433" d="M4 8h7v2h2v10h-2v2H4v-2H2V10h2zM6 30h2v4H6z"/>
+      <path fill="#ff993b" d="M5 9h3v12H5zM3 11h1v7H3zM10 10h1v10h-1z"/>
+      <path fill="#ffe88b" d="M5 11h2v6H5z"/>
+      <path fill="#cf3825" d="M2 11h12v1H2zM0 15h16v1H0zM1 19h14v1H1z"/>
+    </g>
+    <g id="scallop">
+      <path fill="#ac3425" d="M0 0h14v6h-2v2H2V6H0z"/>
+      <path fill="#f65833" d="M0 0h14v5h-2v1H2V5H0z"/>
+      <path fill="#bc7c46" d="M14 0h14v6h-2v2H16V6h-2z"/>
+      <path fill="#ffe6ac" d="M14 0h14v5h-2v1H16V5h-2z"/>
+    </g>
+    <g id="bowl">
+      <path fill="#89c7c6" d="M0 1h14v2h-2v2h-2v1H4V5H2V3H0z"/>
+      <path fill="#fff3cb" d="M0 0h14v2H0zM2 2h6v2H2zM4 4h4v1H4z"/>
+      <path fill="#466e7d" d="M3 6h8v1H3z"/>
+    </g>
+    <g id="stool">
+      <path fill="#14171b" d="M2 3h18v17H2z"/>
+      <path fill="#663728" d="M4 5h3v13H4zM15 5h3v13h-3zM5 13h12v2H5z"/>
+      <path fill="#bc6b3c" d="M4 5h2v7H5v7H2v-6h1V9h1zM16 5h2v4h1v4h1v6h-3v-7h-1zM5 12h12v2H5z"/>
+      <path fill="#ffbc65" d="M3 12h1v6H3zM5 7h1v4H5zM17 8h1v4h-1zM7 12h7v1H7z"/>
+      <path fill="#8f2723" d="M0 2h22v4h-2v1H2V6H0z"/>
+      <path fill="#fa5433" d="M2 0h18v1h2v3H0V1h2z"/>
+      <path fill="#ffb458" d="M3 0h15v1H3zM1 1h6v1H1z"/>
+    </g>
+    <g id="bottle">
+      <path d="M1 0h3v4h1v7H0V4h1z"/>
+      <path fill="#ffd681" d="M1 0h3v1H1zM0 6h4v3H0z"/>
+    </g>
+    <g id="panel">
+      <path fill="#583527" d="M0 0h28v17H0z"/>
+      <path fill="#965133" d="M0 1h27v15H0z"/>
+      <path fill="#663b2c" d="M2 2h23v12H2z"/>
+      <path fill="#3c2927" d="M2 2h23v2H4v10H2zM9 4h1v10H9zM17 4h1v10h-1z"/>
+      <path fill="#ba6e3a" d="M1 15h25v1H1z"/>
+    </g>
+  </defs>
+
+  <!-- Timber frame and the rear of the kitchen. -->
+  <path fill="#382920" d="M7 105h158v2H7zM39 109h42v1H39zM105 109h19v1h-19zM170 105h4v2h-4z"/>
+  <path fill="#382321" d="M23 22h130v82H23z"/>
+  <path fill="#9e5030" d="M24 26h5v76h-5zM147 26h5v76h-5z"/>
+  <path fill="#efa24c" d="M24 34h2v38h-2zM150 34h2v38h-2z"/>
+  <path fill="#201d21" d="M30 28h116v47H30z"/>
+  <path fill="#303239" d="M31 33h113v3H31zM69 36h35v24H69z"/>
+  <path fill="#254346" d="M31 56h114v18H31z"/>
+  <path stroke="#415452" stroke-width="1" d="M31 61h114M31 66h114M31 71h114M40 56v5m-6 0v5m6 0v5M52 56v5m-6 0v5m6 0v5M64 56v5m-6 0v5m6 0v5M112 56v5m-6 0v5m6 0v5M124 56v5m-6 0v5m6 0v5M136 56v5m-6 0v5m6 0v5"/>
+  <path fill="#75402a" d="M31 53h38v4H31zM106 53h39v4h-39z"/>
+  <path fill="#ffc066" d="M31 53h38v1H31zM106 53h39v1h-39z"/>
+  <use href="#bottle" x="34" y="42" fill="#7aaf45"/><use href="#bottle" x="41" y="42" fill="#e96531"/>
+  <use href="#bowl" x="51" y="46"/><use href="#bowl" x="51" y="43"/><use href="#bowl" x="51" y="40"/>
+  <path fill="#965b33" d="M112 26h1v13h-1zM140 26h1v13h-1z"/>
+  <path fill="#47996b" d="M108 37h36v14h-36z"/><path fill="#102d27" d="M109 38h34v12h-34z"/>
+  <path fill="#a8f768" fill-rule="evenodd" d="M113 40h6v8h-6zM115 42v4h2v-4zM121 40h6v5h-4v3h-2zM123 41v2h2v-2zM129 40h5v2h-3v1h3v2h-3v1h3v2h-5zM136 40h1v1h1v2h1v-3h2v8h-1v-1h-1v-2h-1v3h-2z"/>
+
+  <!-- Cook, wok and serving counter. -->
+  <path fill="#15171b" d="M78 42h21v14h-3v4h5v3h3v10H74V61h5v-4h-3V46h2z"/>
+  <path fill="#e68b55" d="M80 45h15v5h3v5h-3v2h-3v5H82v-4h-2v-3h-2v-7h2z"/>
+  <path fill="#ffcd8a" d="M79 46h14v6h1v3h-3v2H81v-2h-2z"/>
+  <path fill="#1e1b21" d="M79 46h14v4h-2v-2h-8v1h-4zM81 50h2v3h-2zM89 50h2v3h-2zM84 54h4v1h-4z"/>
+  <path fill="#f98055" d="M79 53h3v1h-3zM90 53h3v1h-3z"/>
+  <path fill="#d6c9af" d="M77 37h5v-3h10v2h5v2h3v6h-3v3H77v-3h-3v-6h3z"/>
+  <path fill="#fff6d8" d="M76 37h6v-3h9v2h5v2h2v4h-3v2H78v-1h-3v-5h1zM78 45h16v1H78z"/>
+  <path fill="#e1dac3" d="M80 38h2v5h-2zM91 38h2v5h-2zM86 40h1v4h-1z"/>
+  <path fill="#fff2cf" d="M79 58h4v2h8v-2h5v2h4v2h2v5h-5v6H76v-6h-4v-5h3v-2h4z"/>
+  <path fill="#de452d" d="M80 58h2v5h10v-5h2v5h2v10H79V63h1z"/>
+  <path fill="#993224" d="M82 68h10v4H82z"/><path fill="#ff8642" d="M82 67h10v1H82z"/>
+  <path fill="#e48c52" d="M98 67h4v6h-7v-3h3zM67 64h8v5h-8z"/>
+  <path fill="#ffcf91" d="M95 69h6v3h-6zM67 64h6v3h-6z"/>
+  <path fill="#ff5828" d="M46 72v-6h2v3h2v-4h4v3h4v-2h2v6z"/>
+  <path fill="#ffde55" d="M49 72v-3h2v-2h2v3h4v2z"/>
+  <path fill="#11171c" d="M42 62h23v2h-2v2h-3v2H47v-2h-3v-2h-2zM62 63h4v-2h5v3h-4v1h-5z"/>
+  <path fill="#869b99" d="M42 62h22v1H42zM45 64h4v1h-4z"/>
+  <path fill="#fdac3c" d="M46 61h3v-2h3v1h5v-1h2v2h2v1H46z"/>
+  <path fill="#84bf50" d="M50 59h2v2h-2zM55 58h3v2h-3z"/>
+  <path fill="#f6e8c9" d="M110 58h2v3h-2zM112 56h2v2h-2zM110 53h2v3h-2zM116 56h2v3h-2zM118 54h2v2h-2zM115 51h2v3h-2zM38 35h2v4h-2z"/>
+  <path fill="#fbb44d" d="M107 66v-2h3v-2h7v1h3v3z"/><path fill="#7acc4f" d="M111 63h3v2h-3zM117 62h3v2h-3z"/>
+  <use href="#bowl" x="106" y="66"/>
+  <use href="#bottle" x="124" y="62" fill="#df4d2a"/>
+  <path fill="#ffc572" d="M134 55h1v12h-1zM137 57h1v10h-1zM140 55h1v12h-1zM132 58h1v7h-1z"/>
+  <path fill="#f4713b" d="M132 64h10v9h-10z"/><path fill="#af3825" d="M139 64h3v9h-3z"/>
+  <path fill="#311e1c" d="M20 74h136v7H20zM23 99h130v5H23z"/>
+  <path fill="#af5830" d="M19 73h138v5H19zM23 98h130v3H23z"/>
+  <path fill="#ffb857" d="M19 72h138v3H19zM23 98h130v1H23z"/>
+  <path fill="#ffe39b" d="M21 72h83v1H21zM122 72h24v1h-24z"/>
+  <use href="#panel" x="29" y="81"/><use href="#panel" x="59" y="81"/><use href="#panel" x="89" y="81"/><use href="#panel" x="119" y="81"/>
+
+  <!-- Striped canvas awning. -->
+  <path fill="#863323" d="M23 8h130v4h5v5h5v5h2v5H11v-5h3v-5h5v-5h4z"/>
+  <path fill="#fc6036" d="M24 9h128v3h3v4h4v4h4v3h2v2H11v-2h2v-3h4v-4h4v-4h3z"/>
+  <path fill="#ffdda0" d="M35 9h12v4h-2v4h-2v4h-2v4H25v-3h3v-4h3v-4h2v-3h2zM59 9h12v5h-1v6h-2v5H53v-4h2v-5h2v-4h2zM82 9h12v7h1v9H81v-9h1zM105 9h12v3h2v4h2v5h2v4h-15v-5h-2v-6h-1zM129 9h12v2h2v3h2v4h3v4h3v3h-16v-4h-2v-4h-2v-4h-2z"/>
+  <path fill="#371f20" d="M22 6h132v4H22z"/>
+  <path fill="#fc7839" d="M24 6h128v2H24z"/><path fill="#ffc265" d="M26 6h124v1H26z"/>
+  <path fill="#ad3f28" d="M11 24h154v2H11z"/>
+  <use href="#scallop" x="11" y="26"/><use href="#scallop" x="39" y="26"/><use href="#scallop" x="67" y="26"/><use href="#scallop" x="95" y="26"/><use href="#scallop" x="123" y="26"/>
+  <path fill="#ac3425" d="M151 26h14v6h-2v2h-10v-2h-2z"/><path fill="#f65833" d="M151 26h14v5h-2v1h-10v-1h-2z"/>
+  <use href="#lantern" x="6" y="30"/><use href="#lantern" x="154" y="30"/>
+  <use href="#stool" x="48" y="88"/><use href="#stool" x="104" y="88"/>
+
+  <!-- Pavement menu and potted plant. -->
+  <path fill="#573322" d="M16 77h19v7h2v7h2v7h2v7h-4v-4H18z"/>
+  <path fill="#c4773b" d="M10 77h24v12h-1v16h-3v-4H12v4H8V91h1v-8h1z"/>
+  <path fill="#ffbd65" d="M10 77h24v2H10zM10 80h1v12h-1zM9 91h1v12H9zM12 99h18v1H12z"/>
+  <path fill="#162927" d="M13 80h18v9h-1v9H11v-7h1v-7h1z"/>
+  <path fill="#ffd36c" d="M19 83h6v2h-6zM17 85h10v1H17zM15 87h14v1H15zM18 88h8v2h-8z"/>
+  <path fill="#d2dfc4" d="M15 92h10v1H15zM27 92h1v1h-1zM14 95h8v1h-8zM26 95h2v1h-2z"/>
+  <path fill="#426d37" d="M155 92V75h2v6h3v-3h4v-3h4v4h-3v4h-4v2h-3v7zM155 88h-6v-2h-4v-3h-3v-4h6v2h4v3h3zM156 89h4v-4h6v-2h6v4h-3v2h-6v2h-6z"/>
+  <path fill="#7bb844" d="M154 83h-3v-6h-2v-6h4v2h3v4h1v6zM158 80v-6h2v-3h4v-3h3v5h-2v3h-3v3zM147 86h-6v-3h-2v-3h4v2h3v2h2zM162 84v-3h4v-3h5v3h-3v2h-3v1z"/>
+  <path fill="#b3dd52" d="M149 71h3v2h-3zM161 71h3v2h-3zM166 78h4v1h-4zM145 79h3v2h-3z"/>
+  <path fill="#a3492a" d="M147 90h19v5h-2v7h-2v3h-11v-3h-2v-7h-2z"/>
+  <path fill="#e98043" d="M147 90h16v4h-16zM149 95h9v9h-6v-3h-2z"/><path fill="#ffbe66" d="M147 90h16v1h-16zM151 96h2v5h-2z"/>
+</svg>

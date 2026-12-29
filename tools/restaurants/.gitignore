@@ -1,0 +1,9 @@
+.wrangler/
+node_modules/
+.dev.vars*
+.env*
+.DS_Store
+/public/fonts/
+/public/favicon.svg
+/public/theme.js
+/public/styles.css
