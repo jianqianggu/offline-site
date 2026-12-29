@@ -6,6 +6,8 @@
   <title>Offline Model Company — offline.sg</title>
   <meta name="description" content="Run AI offline in your office. Own an NVIDIA DGX Spark after 12 monthly payments of S$1,000.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/UbuntuMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/UbuntuMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -231,12 +233,12 @@
 
       document.addEventListener('keydown', function (e) {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        if (e.key === 'ArrowDown' || e.key === 'j') {
+        const next = e.key === 'ArrowDown' || e.key === 'j';
+        if (next || e.key === 'ArrowUp' || e.key === 'k') {
           e.preventDefault();
-          selectIndex((currentIdx + 1) % items.length);
-        } else if (e.key === 'ArrowUp' || e.key === 'k') {
-          e.preventDefault();
-          selectIndex((currentIdx - 1 + items.length) % items.length);
+          const idx = (currentIdx + (next ? 1 : -1) + items.length) % items.length;
+          if (document.activeElement === items[idx]) selectIndex(idx);
+          else items[idx].focus();
         } else if (e.key === 'Enter' && !e.target.closest('a,button,input,textarea,select')) {
           const cur = items[currentIdx];
           if (cur && cur.tagName === 'A') {

@@ -1,5 +1,5 @@
 import { CONFIG } from "/maps/src/config.js?v=distance-1";
-import { estimateFare } from "/maps/src/pricing.js?v=distance-1";
+import { estimateFare } from "/maps/src/pricing.js?v=fare-1";
 
 const el = id => document.getElementById(id);
 const form = el("rates");
@@ -49,9 +49,9 @@ for (const bus of CONFIG.fleet) {
 function update(loadRates) {
   const bus = CONFIG.fleet.find(v => v.id === fields.vehicle.value);
   if (loadRates) {
-    const rates = changes.get(bus.id) || bus;
-    fields.base.value = rates.base;
-    fields.perKm.value = rates.perKm.toFixed(2);
+    const rates = changes.get(bus.id);
+    fields.base.value = rates?.base ?? bus.base;
+    fields.perKm.value = rates?.perKm ?? bus.perKm.toFixed(2);
   }
   pendingCopies.delete(el("feedback"));
   el("feedback").textContent = note;
@@ -65,7 +65,6 @@ function update(loadRates) {
     return;
   }
   const vehicle = { ...bus, base: fields.base.valueAsNumber, perKm: fields.perKm.valueAsNumber };
-  changes.set(bus.id, vehicle);
   const distanceKm = fields.km.valueAsNumber;
   const pickupTime = fields.start.value;
   const fare = estimateFare({ mode: "oneway", distanceKm, pickupTime, vehicleId: bus.id }, [vehicle]);
@@ -83,7 +82,13 @@ function update(loadRates) {
 }
 
 form.addEventListener("submit", e => e.preventDefault());
-form.addEventListener("input", e => update(e.target.name === "vehicle"));
+form.addEventListener("input", ({ target }) => {
+  // Preserve rate drafts even while the trip or the other rate is invalid.
+  if (target === fields.base || target === fields.perKm) {
+    changes.set(fields.vehicle.value, { base: fields.base.value, perKm: fields.perKm.value });
+  }
+  update(target.name === "vehicle");
+});
 form.addEventListener("reset", () => {
   changes.clear();
   // Read the restored controls after the browser's reset default action.

@@ -19,7 +19,9 @@ const profile = {
   sex: 'F', birth: '1992-02-29', expiry: '2036-06-30'
 };
 const phrase = 'synthetic only, not a secret';
-const [first, second] = Passport.sample.split('\n');
+const sample = Passport.sample(today);
+const [first, second] = sample.split('\n');
+const sampleProfile = {...profile, expiry: `20${second.slice(21, 23)}-${second.slice(23, 25)}-${second.slice(25, 27)}`};
 
 // Construct syntactically checksummed variations so semantic checks are reached.
 function digit(value) {
@@ -36,10 +38,22 @@ function mrz({number = 'FAKE', birth = '920229', expiry = '360630', optional = '
 }
 
 test('onboarding parses two TD3 lines locally, without reading or saving a passport', () => {
-  assert.deepEqual(Passport.parse(Passport.sample, today), profile);
-  assert.deepEqual(Passport.parse(`  ${first.toLowerCase()}\r\n ${second.split('').join(' ')} \n`, today), profile);
+  assert.deepEqual(Passport.parse(sample, today), sampleProfile);
+  assert.deepEqual(Passport.parse(`  ${first.toLowerCase()}\r\n ${second.split('').join(' ')} \n`, today), sampleProfile);
   assert.equal(reads, 0);
   assert.equal(entries.size, 0);
+});
+
+test('sample dates roll past the old expiry and keep valid TD3 check digits', () => {
+  for (const current of ['2036-07-01', '2098-01-01']) {
+    const lines = Passport.sample(current);
+    const parsed = Passport.parse(lines, current);
+    assert.ok(parsed.expiry > current);
+    assert.equal(parsed.number, profile.number);
+    const expiry = parsed.expiry.slice(2).replaceAll('-', '');
+    const expected = mrz({number: profile.number, expiry, optional: '', sex: 'F'});
+    assert.equal(lines, expected.slice(0, -2) + '<' + expected.at(-1));
+  }
 });
 
 test('every individual digit and the composite are required and independently checked', () => {
@@ -53,7 +67,7 @@ test('every individual digit and the composite are required and independently ch
 });
 
 test('a plausible O-to-zero OCR substitution never becomes a passport', () => {
-  const misread = Passport.sample.replace('DEMO', 'DEM0');
+  const misread = sample.replace('DEMO', 'DEM0');
   assert.throws(() => Passport.parse(misread, today), /passport number check digit/);
 });
 
@@ -66,9 +80,9 @@ test('standard trailing filler, zero or blank unused optional check digit and un
 });
 
 test('bad layout, ambiguous fillers, partial dates, and invalid codes are not guessed', () => {
-  for (const input of [Passport.sample.slice(1), first + second, `${first}<\n${second.slice(1)}`,
-    Passport.sample.replace('P<', 'I<'), Passport.sample.replace('EXAMPLE', 'EX4MPLE'),
-    Passport.sample.replace('EXAMPLE<<F', 'EXAMPLE<<<'), Passport.sample.replace('GBR', 'G2R'),
+  for (const input of [sample.slice(1), first + second, `${first}<\n${second.slice(1)}`,
+    sample.replace('P<', 'I<'), sample.replace('EXAMPLE', 'EX4MPLE'),
+    sample.replace('EXAMPLE<<F', 'EXAMPLE<<<'), sample.replace('GBR', 'G2R'),
     `${first}\n${second.slice(0, 9)}<${second.slice(10)}`, mrz({number: 'FA<KE'}),
     mrz({birth: '92<<29'}), mrz({nationality: 'GB<'}), mrz({sex: 'U'})]) {
     assert.throws(() => Passport.parse(input, today));
@@ -109,7 +123,7 @@ test('encrypted roundtrip, overwrite denial, revalidation, and scoped deletion',
   await assert.rejects(Passport.save(profile, 'short', today), /12/);
   await assert.rejects(Passport.save({...profile, name: ''}, phrase, today), /name/);
   assert.equal(Passport.exists(), false);
-  await Passport.save({...profile, raw: Passport.sample}, phrase, today);
+  await Passport.save({...profile, raw: sample}, phrase, today);
   assert.equal(Passport.exists(), true);
   const key = [...entries.keys()].find(k => k.includes('travel'));
   const record = entries.get(key);
@@ -139,7 +153,7 @@ test('denied storage reports a safe error without losing local parsing', async t
   await assert.rejects(Passport.save(profile, phrase, today), /storage is unavailable/);
   await assert.rejects(Passport.unlock(phrase, today), /storage is unavailable/);
   assert.throws(() => Passport.erase(), /Could not erase/);
-  assert.deepEqual(Passport.parse(Passport.sample, today), profile);
+  assert.deepEqual(Passport.parse(sample, today), sampleProfile);
 });
 
 test('concurrent saves never overwrite the winning passport', async () => {

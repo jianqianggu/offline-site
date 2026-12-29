@@ -19,15 +19,6 @@ storage.save('visitor', visitor);
 let problem, seats, meter, pass, busy = false, online = false;
 try { pass = JSON.parse(storage.read('pass', true)); } catch { pass = null; }
 
-document.querySelectorAll('[data-set-theme]').forEach(btn => {
-  btn.onclick = () => {
-    document.documentElement.dataset.theme = btn.dataset.setTheme;
-    document.querySelectorAll('[data-set-theme]').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-pressed', String(b === btn));
-    });
-  };
-});
 function say(text, kind = '') {
   $('result').textContent = text;
   $('result').dataset.kind = kind;
@@ -217,12 +208,22 @@ tokenField.addEventListener('copy', event => {
 document.querySelectorAll('[data-copy]').forEach(btn => {
   btn.onclick = () => copyField($(btn.dataset.copy));
 });
+const sandbox = $('sandbox');
+const runnerReady = new Promise(resolve => {
+  sandbox.addEventListener('load', () => resolve(sandbox.contentWindow), {once: true});
+  sandbox.src = './runner.html?v=2';
+});
+$('code').addEventListener('focusin', () => {
+  if (!navigator.connection?.saveData) runnerReady.then(frame => frame.postMessage({prepare: true}, '*'));
+}, {once: true});
+
 function runPython(code, cases) {
   return new Promise((resolve, reject) => {
-    const frame = $('sandbox').contentWindow;
+    const frame = sandbox.contentWindow;
     const id = crypto.randomUUID();
     function done(error, answers) {
       clearTimeout(timer);
+      timer = null;
       window.removeEventListener('message', listener);
       if (error || !Array.isArray(answers)) reject(new Error(error || 'Invalid result.'));
       else resolve(answers);
@@ -230,9 +231,11 @@ function runPython(code, cases) {
     function listener(event) {
       if (event.source === frame && event.data?.id === id) done(event.data.error, event.data.answers);
     }
-    const timer = setTimeout(() => done('Python timed out. Retry the test.'), 52000);
+    let timer = setTimeout(() => done('Python timed out. Retry the test.'), 52000);
     window.addEventListener('message', listener);
-    frame.postMessage({id, code, cases, kind: problem.arg.split(':')[0]}, '*');
+    runnerReady.then(() => {
+      if (timer !== null) frame.postMessage({id, code, cases, kind: problem.arg.split(':')[0]}, '*');
+    });
   });
 }
 async function check(submit) {

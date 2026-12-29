@@ -71,11 +71,46 @@ def evaluate(source, kind, cases):
 <script>
 // An opaque-origin sandbox launches a fresh worker and receives only the
 // function text and its inputs. The API token never enters either context.
-async function boot() {
-  const base = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const base = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const files = ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json'];
+let downloads;
+
+// Only immutable distribution files survive a run, never a Python interpreter.
+function prepare() {
+  if (downloads) return downloads;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  downloads = Promise.all(files.map(async name => {
+    const url = base + name;
+    const response = await fetch(url, {credentials: 'omit', signal: controller.signal});
+    if (!response.ok) throw new Error(name);
+    return [url, await response.blob()];
+  })).then(entries => new Map(entries)).catch(error => {
+    controller.abort();
+    downloads = null;
+    throw error;
+  }).finally(() => clearTimeout(timeout));
+  return downloads;
+}
+
+async function boot({data: {base, assets}}) {
+  async function module(name) {
+    const url = URL.createObjectURL(assets.get(base + name));
+    try { return await import(url); }
+    finally { URL.revokeObjectURL(url); }
+  }
   try {
-    const {loadPyodide} = await import(base + 'pyodide.mjs');
-    const py = await loadPyodide({indexURL: base, stdout() {}, stderr() {}});
+    const [{loadPyodide}, asm] = await Promise.all([module('pyodide.mjs'), module('pyodide.asm.mjs')]);
+    // Pyodide fetches its WASM by URL. Serve the cached files during boot only.
+    const network = self.fetch;
+    self.fetch = (url, init) => {
+      const file = assets.get(String(url));
+      return file ? Promise.resolve(new Response(file)) : network(url, init);
+    };
+    const py = await loadPyodide({
+      indexURL: base, createPyodideModule: asm.default, stdout() {}, stderr() {}
+    });
+    self.fetch = network;
     self.onmessage = ({data}) => {
       try {
         py.runPython(data.helpers);
@@ -90,35 +125,57 @@ async function boot() {
     };
     self.postMessage({ready: true});
   } catch (e) {
+    console.error('Python startup failed:', e);
     self.postMessage({error: 'Python could not load. Check your connection and try again.'});
   }
 }
-let worker, id, timer;
-function finish(payload) {
-  clearTimeout(timer);
-  if (worker) worker.terminate();
-  worker = null;
-  parent.postMessage({id, ...payload}, '*');
-}
-window.addEventListener('message', event => {
-  if (event.source !== parent || !event.data || !event.data.id || worker) return;
-  id = event.data.id;
-  const data = event.data;
-  const url = URL.createObjectURL(new Blob(['(' + boot.toString() + ')()'], {type:'text/javascript'}));
-  worker = new Worker(url);
-  worker.onerror = () => finish({error:'Could not start the Python worker.'});
-  timer = setTimeout(() => finish({error:'Python took too long to load. Try again.'}), 45000);
-  worker.onmessage = ({data: result}) => {
-    if (result.ready) {
-      clearTimeout(timer);
-      timer = setTimeout(() => finish({error:'Time limit reached. Check your loops.'}), 3000);
-      worker.postMessage({code:data.code, kind:data.kind, cases:data.cases,
-                          helpers:document.getElementById('python').textContent});
-    } else {
-      URL.revokeObjectURL(url);
-      finish({answers:result.answers, error:result.error});
-    }
-  };
+const workerScript = new Blob(['self.onmessage = ', boot.toString()], {type:'text/javascript'});
+let running = false;
+window.addEventListener('message', async ({source, data}) => {
+  if (source !== parent || !data || running) return;
+  if (data.prepare) {
+    // A failed warm-up is retried on the next explicit run.
+    await prepare().catch(() => {});
+    return;
+  }
+  if (!data.id) return;
+  running = true;
+  let worker, started = false;
+  let timer = setTimeout(() => finish({error:'Python took too long to load. Try again.'}), 45000);
+  function finish(payload) {
+    if (timer === null) return;
+    clearTimeout(timer);
+    timer = null;
+    worker?.terminate();
+    running = false;
+    parent.postMessage({id:data.id, ...payload}, '*');
+  }
+  try {
+    const assets = await prepare();
+    if (timer === null) return;
+    const url = URL.createObjectURL(workerScript);
+    try { worker = new Worker(url); }
+    finally { URL.revokeObjectURL(url); }
+    worker.onerror = event => {
+      if (!started) console.error('Python worker failed:', event.message);
+      finish({error:'Could not start the Python worker.'});
+    };
+    worker.onmessage = ({data: result}) => {
+      if (result.ready && !started) {
+        started = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => finish({error:'Time limit reached. Check your loops.'}), 3000);
+        worker.postMessage({code:data.code, kind:data.kind, cases:data.cases,
+                            helpers:document.getElementById('python').textContent});
+      } else {
+        if (!started) downloads = null;
+        finish({answers:result.answers, error:result.error});
+      }
+    };
+    worker.postMessage({base, assets});
+  } catch {
+    finish({error:'Python could not load. Check your connection and try again.'});
+  }
 });
 </script>
 </body></html>

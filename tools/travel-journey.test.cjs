@@ -6,8 +6,9 @@ require('../travel/journey.js');
 const {Passport, Journey} = globalThis;
 const today = '2028-02-28';
 const arrival = '2028-03-01';
-const passport = Passport.parse(Passport.sample, today);
-const plan = {country: 'MY', arrival, passport, sample: true, details: Journey.example('MY', arrival)};
+const example = Journey.example('MY', arrival, today);
+const passport = Passport.parse(example.mrz, today);
+const plan = {...example, passport};
 
 test('destination time determines tomorrow and the inclusive three-day window', () => {
   assert.equal(Journey.today(Date.parse('2026-12-31T15:59:59Z')), '2026-12-31');
@@ -38,7 +39,8 @@ test('only current Malaysian drafts offer the fixed empty registration URL', () 
 });
 
 test('Singapore is sample-only; neither example hands off or infers health answers', () => {
-  const sg = {...plan, country: 'SG', details: {...Journey.example('SG', arrival), health: 'secret'}};
+  const sg = {...Journey.example('SG', arrival, today), passport};
+  sg.details.health = 'secret';
   assert.throws(() => Journey.prepare({...sg, sample: false}, today), /example data/);
   for (const trip of [sg, plan]) {
     const draft = Journey.prepare(trip, today);
@@ -46,6 +48,22 @@ test('Singapore is sample-only; neither example hands off or infers health answe
     assert.doesNotMatch(JSON.stringify(draft), /secret|health/i);
   }
   assert.equal(Object.fromEntries(Journey.prepare(sg, today).trip)['Next city'], 'London');
+});
+
+test('both demos cover the full stay or ask for an earlier arrival before passport entry', () => {
+  for (const country of ['MY', 'SG']) {
+    const current = '2026-12-29';
+    const demo = Journey.example(country, '2036-06-29', current);
+    const passport = Passport.parse(demo.mrz, current);
+    const draft = Journey.prepare({...demo, passport}, current);
+    assert.equal(Object.fromEntries(draft.trip).Departure, '02/07/2036');
+    assert.equal(draft.url, null);
+    const last = Journey.shift(passport.expiry, -3);
+    const boundary = Journey.example(country, last, current);
+    assert.equal(boundary.details.departure, passport.expiry);
+    assert.throws(() => Journey.example(country, Journey.shift(last, 1), current),
+      {message: `For the demo, choose an arrival on or before ${Journey.display(last)}.`});
+  }
 });
 
 test('calendar includes local opening time, no passport or destination, and cannot roll past arrival', () => {

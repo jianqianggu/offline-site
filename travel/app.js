@@ -15,7 +15,6 @@
   const itinerary = $('itinerary');
   const country = () => document.querySelector('[name=country]:checked').value;
   const fields = form => Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, value.trim()]));
-  const exampleNumber = Passport.sample.split('\n')[1].slice(0, 9);
   const tomorrow = () => shift(today(), 1);
   let plan, reviewedOn, expires, timer;
   let busy = false;
@@ -64,10 +63,11 @@
   function preview() {
     const dest = destinations[country()];
     const sg = country() === 'SG';
+    const demo = sg || plan?.sample;
     $('destination').textContent = dest.name;
     $('card-code').textContent = dest.code;
     $('card-title').textContent = dest.title;
-    $('ticket-type').textContent = sg || plan?.sample ? 'SAMPLE PREVIEW' : 'ARRIVAL PREVIEW';
+    $('ticket-type').textContent = demo ? 'SAMPLE PREVIEW' : 'ARRIVAL PREVIEW';
     $('kl').toggleAttribute('hidden', sg);
     $('sg').toggleAttribute('hidden', !sg);
     document.querySelector('.skyline').setAttribute('aria-label', sg ? 'Singapore skyline' : 'Kuala Lumpur skyline');
@@ -83,7 +83,8 @@
       $('date-text').textContent = display(arrival.value);
       $('first-day').textContent = display(first);
       status.classList.toggle('future', !open);
-      status.textContent = open ? '[ OPEN ] 3-day filing window' : '[ LATER ] Draft now or set a reminder';
+      status.textContent = open ? '[ OPEN ] 3-day filing window' :
+        demo ? '[ LATER ] Demo only' : '[ LATER ] Draft now or set a reminder';
     } catch (error) {
       $('date-text').textContent = $('first-day').textContent = '—';
       status.textContent = error.message;
@@ -171,9 +172,16 @@
   });
 
   function method(name) {
-    clearSecrets();
-    identity.reset();
-    $('mrz').value = '';
+    // Keep unfinished entries in their forms, never consent or hidden passphrases.
+    if (name === 'manual') {
+      if ($('use-manual').getAttribute('aria-pressed') === 'true') return;
+      $('source').textContent = 'Enter the details exactly as printed.';
+      $('century').hidden = $('birth-choice').disabled = true;
+      identity.elements.birth.readOnly = false;
+    }
+    $('matched').checked = $('save').checked = false;
+    saving();
+    if (name !== 'saved') $('unlock').elements.key.value = '';
     $('read-zone').hidden = name !== 'mrz';
     $('unlock').hidden = name !== 'saved' || Boolean(bridge);
     identity.hidden = name !== 'manual';
@@ -182,22 +190,29 @@
     $('mrz').readOnly = plan.sample;
     $('scan').hidden = !bridge || plan.sample;
     $('mrz-label').textContent = plan.sample ? 'Sample passport lines' : 'Enter the bottom two lines of your passport.';
-    if (plan.sample) $('mrz').value = Passport.sample;
-    if (name === 'manual') showPassport({}, 'Enter the details exactly as printed.');
+    if (plan.sample) $('mrz').value = plan.mrz;
   }
 
   function begin(sample) {
     windowFor(arrival.value);
+    const destination = country();
+    const trip = sample || destination === 'SG' ? Journey.example(destination, arrival.value) :
+      {country: destination, arrival: arrival.value, sample: false};
     clearSession();
-    plan = {country: country(), arrival: arrival.value, sample: sample || country() === 'SG'};
+    plan = trip;
     expires = Infinity;
     activity();
+    if (!plan.sample) showPassport({}, '');
     method('mrz');
     step('passport');
   }
 
-  $('countries').addEventListener('change', preview);
-  arrival.addEventListener('input', preview);
+  function editTrip() {
+    tell();
+    preview();
+  }
+  $('countries').addEventListener('change', editTrip);
+  arrival.addEventListener('input', editTrip);
   on('today', () => { arrival.value = today(); preview(); });
   on('tomorrow', () => { arrival.value = tomorrow(); preview(); });
   on('begin', () => begin(false));
@@ -208,12 +223,12 @@
   on('use-manual', () => method('manual'));
   on('use-mrz', () => method('mrz'));
   on('use-saved', () => {
-    method('saved');
     if (bridge) return unlock();
     if (!Passport.exists()) {
-      $('unlock').hidden = true;
       tell('No saved passport. Enter the two lines or type your details.');
+      return;
     }
+    method('saved');
   });
 
   function saving() {
@@ -256,17 +271,15 @@
   }
   $('birth-choice').addEventListener('change', () => { identity.elements.birth.value = $('birth-choice').value; });
   identity.querySelector('.fields').addEventListener('input', () => { $('matched').checked = false; });
-  function extract() {
-    const data = Passport.parse($('mrz').value, today());
+  function extract(text = $('mrz').value) {
+    const data = Passport.parse(text, today());
     showPassport(data, 'MRZ checks passed. Verify every field.', {parsed: true});
   }
   on('parse', extract);
   on('scan', async () => {
     const active = plan;
     const text = await native('scan');
-    if (plan !== active) return;
-    $('mrz').value = text;
-    extract();
+    if (plan === active && text) extract(text);
   });
   async function unlock() {
     const active = plan;
@@ -278,8 +291,8 @@
   on('unlock', unlock);
   on('identity', async () => {
     const active = plan;
-    const data = plan.sample ? Passport.parse(Passport.sample, today()) : Passport.validate(fields(identity), today());
-    if (!plan.sample && data.number === exampleNumber) {
+    const data = plan.sample ? Passport.parse(plan.mrz, today()) : Passport.validate(fields(identity), today());
+    if (!plan.sample && data.number === Passport.sampleNumber) {
       throw new Error('Use “Try a sample trip” for this example passport.');
     }
     if (data.expiry < plan.arrival) throw new Error('Your passport expires before arrival.');
@@ -304,7 +317,6 @@
     itinerary.hidden = plan.sample;
     $('sample-details').hidden = !plan.sample;
     if (plan.sample) {
-      plan.details = Journey.example(plan.country, plan.arrival);
       const draft = Journey.prepare(plan);
       rows(document.querySelector('#sample-details dl'), [...draft.person.slice(-3), ...draft.trip]);
     }

@@ -57,13 +57,18 @@
       url: !sample && !unsupported && filing.open ? destinations[country].url : null};
   }
 
-  function example(country, arrival) {
-    const shared = {departure: shift(arrival, 3), birthplace: 'United Kingdom', email: 'visitor@example.invalid',
+  function example(country, arrival, current = today()) {
+    const mrz = Passport.sample(current);
+    const nights = 3;
+    const last = shift(Passport.parse(mrz, current).expiry, -nights);
+    if (arrival > last) throw new Error(`For the demo, choose an arrival on or before ${display(last)}.`);
+    const shared = {departure: shift(arrival, nights), birthplace: 'United Kingdom', email: 'visitor@example.invalid',
       code: '+44', mobile: '7700900000', mode: 'Air', transport: 'DEMO 01'};
-    return country === 'MY' ? {...shared, embark: 'Singapore', stay: 'Hotel / motel / rest house',
+    const details = country === 'MY' ? {...shared, embark: 'Singapore', stay: 'Hotel / motel / rest house',
       address: '1 Example Hotel', state: 'WP Kuala Lumpur', postcode: '50000', city: 'Kuala Lumpur'} :
       {...shared, residence: 'London, United Kingdom', purpose: 'Holiday', embark: 'Kuala Lumpur',
         address: 'Example Hotel, Singapore', next: 'London'};
+    return {country, arrival, sample: true, mrz, details};
   }
 
   function calendar(arrival, now = Date.now()) {

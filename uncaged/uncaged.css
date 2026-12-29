@@ -68,6 +68,8 @@ details p { margin-top: 10px; color: var(--ink-dim); }
 #copied { min-height: 1.45em; }
 @media (max-width: 760px) {
   .work { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .problem { min-height: 16.5rem; }
+  #task:empty ~ .helpers { visibility: hidden; }
   .term-top { padding: 9px 4%; gap: 4px; flex-wrap: wrap; }
   .mode-group { gap: 0; }
   main { padding-top: 23px; }

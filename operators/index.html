@@ -17,9 +17,14 @@
   <meta name="description" content="Quote a Singapore bus charter at your own rates and see what passengers send you.">
   <link rel="canonical" href="https://offline.sg/operators/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/UbuntuMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/UbuntuMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="./operators.css?v=2">
+  <link rel="modulepreload" href="/maps/src/config.js?v=distance-1">
+  <link rel="modulepreload" href="/maps/src/pricing.js?v=fare-1">
+  <script type="module" src="./operators.js?v=fare-1"></script>
 </head>
 <body>
   <div class="term-shell">
@@ -138,6 +143,5 @@
       <a class="t-link" href="/maps/">Open the map ↗</a>
     </footer>
   </div>
-  <script type="module" src="./operators.js?v=copy-1"></script>
 </body>
 </html>

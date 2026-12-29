@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const sample = 'P<GBREXAMPLE<<FICTIONAL<TRAVELLER'.padEnd(44, '<') + '\n' +
-    'DEMO000014GBR9202298F3606300'.padEnd(43, '<') + '8';
+  const sampleNumber = 'DEMO00001';
   const storageKey = 'offline.sg.travel.passport';
   const weights = [7, 3, 1];
   const iso = /^\d{4}-\d{2}-\d{2}$/;
@@ -60,12 +59,26 @@
     return {name, number, nationality, sex, birth, expiry};
   }
 
-  function checkDigit(value, digit, label) {
+  function digitFor(value) {
     let total = 0;
     for (let i = 0; i < value.length; i++) {
       if (value[i] !== '<') total += parseInt(value[i], 36) * weights[i % 3];
     }
-    if (String(total % 10) !== digit) throw new Error(`The ${label} check digit does not match. Recheck the MRZ.`);
+    return String(total % 10);
+  }
+
+  function checkDigit(value, digit, label) {
+    if (digitFor(value) !== digit) throw new Error(`The ${label} check digit does not match. Recheck the MRZ.`);
+  }
+
+  function sample(today) {
+    checkToday(today);
+    const checked = value => value + digitFor(value);
+    const number = checked(sampleNumber);
+    const birth = checked('920229');
+    const expiry = checked(String(year(today) + 10).slice(-2) + '1231').padEnd(22, '<');
+    return 'P<GBREXAMPLE<<FICTIONAL<TRAVELLER'.padEnd(44, '<') + '\n' +
+      number + 'GBR' + birth + 'F' + expiry + digitFor(number + birth + expiry);
   }
 
   function mrzDate(value, today) {
@@ -202,5 +215,5 @@
     return validate(profile, today);
   }
 
-  globalThis.Passport = Object.freeze({parse, validate, birthOptions, sample, save, unlock, erase, exists});
+  globalThis.Passport = Object.freeze({parse, validate, birthOptions, sample, sampleNumber, save, unlock, erase, exists});
 })();

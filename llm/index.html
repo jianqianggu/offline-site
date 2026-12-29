@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Models &amp; API · offline.sg</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script src="./test-chat.js" defer></script>
     <style>
         :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--border:#334155;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -69,7 +71,7 @@
         <h2>LiteLLM Proxy <span id="llm-badge" class="badge badge-unk">Checking...</span></h2>
         <div class="url-box">
             <a id="llm-url" href="https://offline.sg/models" target="_blank"><span id="llm-text">https://offline.sg/models</span></a>
-            <button class="btn" onclick="copyText('llm-text')">Copy</button>
+            <button class="btn" onclick="copyModel(document.getElementById('llm-text').textContent.trim())">Copy</button>
         </div>
 
         <!-- Inline Chat & Connectivity Panel -->
@@ -283,9 +285,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
     </div>
 
     <footer><a href="status.html" style="color:var(--accent)">Service status and history</a> (hourly snapshots) • <a href="endpoints.json" style="color:var(--accent)">endpoints.json</a></footer>
-    <div id="toast" class="toast">Copied!</div>
-
-    <script src="./test-chat.js"></script>
+    <div id="toast" class="toast" role="status"></div>
     <script>
     let currentChatController = null;
     let hasKeyCatalog = false;
@@ -446,27 +446,23 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
       }
     }
 
-    function copyModel(name){
-      navigator.clipboard.writeText(name);
-      showToast();
-    }
-
-    function copyText(id){
-      const el = document.getElementById(id);
-      if (!el) return;
-      navigator.clipboard.writeText(el.textContent.trim());
-      showToast();
-    }
-
-    function showToast(){
+    let toastTimer;
+    async function copyModel(text){
       const toast = document.getElementById('toast');
-      if (toast) {
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 1500);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        // Browsers may deny access or omit the Clipboard API.
       }
+      clearTimeout(toastTimer);
+      toast.textContent = copied ? 'Copied!' : 'Clipboard blocked. Select and copy the text.';
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), copied ? 1500 : 4000);
     }
 
-    document.addEventListener('DOMContentLoaded', load);
+    load();
     </script>
 </body>
 </html>
