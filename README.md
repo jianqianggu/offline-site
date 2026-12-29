@@ -1,6 +1,6 @@
 # offline.sg
 
-GitHub Pages source for https://offline.sg.
+GitHub Pages source for https://offline.sg. Follow the [copy rules](AGENTS.md) for the site and all subdomains.
 
 - `/` is the Offline Model Company terminal console (`index.html`, `styles.css`, `favicon.svg`, `fonts/`).
 - `/uncaged/` offers six hours of DeepSeek V4.1 Flash Abliterated API access for solving a daily Python challenge. Python runs in a sandboxed browser worker. The separate pass service at `/models/uncaged/` grades answers, reports live decode speed and issues model-scoped keys.
