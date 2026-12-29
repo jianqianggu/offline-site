@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Delivery margins for Singapore restaurants | offline.sg</title>
-  <meta name="description" content="How many new orders do you need for a GrabFood or foodpanda offer to beat walk-in sales?">
+  <title data-zh="GrabFood 和 foodpanda 比店里还便宜吗？ | offline.sg">Are GrabFood and foodpanda undercutting your restaurant? | offline.sg</title>
+  <meta name="description" content="Can your regulars pay less on GrabFood or foodpanda than at your counter? Get a free check of one dish against your walk-in price within 24 hours." data-zh="老顾客在 GrabFood 或 foodpanda 买，比来店里买便宜吗？选一道菜，我们免费帮你比价，24 小时内回复。">
   <link rel="canonical" href="https://restaurants.offline.sg/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/theme.js"></script>
@@ -16,9 +16,10 @@
   <div class="term-shell">
     <header class="term-top" id="top">
       <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <span class="r-dir">/</span><span class="r-file">restaurants/</span></div>
-      <div class="mode-group" role="group" aria-label="Display theme">
-        <button type="button" class="mode-btn active" data-set-theme="black" aria-pressed="true">black</button>
-        <button type="button" class="mode-btn" data-set-theme="blue" aria-pressed="false">blue</button>
+      <button type="button" id="language" lang="zh-SG">中文</button>
+      <div class="mode-group" role="group" aria-label="Display theme" data-zh="显示主题">
+        <button type="button" class="mode-btn active" data-set-theme="black" aria-pressed="true" data-zh="黑色">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue" aria-pressed="false" data-zh="蓝色">blue</button>
         <button type="button" class="mode-btn" data-set-theme="ubuntu" aria-pressed="false">ubuntu</button>
       </div>
     </header>
@@ -26,44 +27,60 @@
     <main>
       <section class="hero" aria-labelledby="headline">
         <div>
-          <p class="eyebrow"><span aria-hidden="true">&gt;_</span> Singapore restaurants</p>
-          <h1 id="headline">Does delivery<br><span>pay off?</span></h1>
-          <p class="lead">Compare walk-in, GrabFood and foodpanda margins on the same dish.</p>
-          <nav class="actions" aria-label="Explore the restaurant pilot">
-            <a class="primary" href="/request/">Request a demo <span aria-hidden="true">→</span></a>
-            <a class="t-link" href="#calculator">Calculator</a>
-            <a class="t-link" href="#pricing">Pricing</a>
-          </nav>
+          <p class="eyebrow"><span aria-hidden="true">&gt;_</span> <span data-zh="新加坡 · GrabFood 和 foodpanda">Singapore restaurants</span></p>
+          <h1 id="headline"><span data-zh="叫外卖，">Are GrabFood </span><br><span data-zh="比来你店里买">and foodpanda </span><br><span data-zh="还便宜？">undercutting you?</span></h1>
+          <p class="lead" data-zh="外卖单多了，是来了新客，还是老顾客想省点钱，改叫外卖了？">Are you getting new orders, or are your regulars paying less on the apps instead of walking in?</p>
+          <div class="actions">
+            <a class="primary" href="/request/"><span data-zh="帮我比个价">Get my free price check</span> <span aria-hidden="true">→</span></a>
+            <a class="t-link" href="#pricing" data-zh="怎么收费？">Pricing</a>
+          </div>
+          <p class="check-note" data-zh="免费查一道菜，两个平台都看，24 小时内回你。">One dish · Both apps · Reply within 24 hours</p>
         </div>
-        <img class="stall" src="/stall.svg" width="176" height="112" alt="">
+        <aside class="scan" aria-labelledby="sample-title">
+          <div class="row">
+            <div>
+              <p class="eyebrow" data-zh="拿鸡饭打个比方">Sample price check</p>
+              <h2 id="sample-title" data-zh="鸡饭套餐">Chicken rice set</h2>
+            </div>
+            <img class="stall" src="/stall.svg" width="176" height="112" alt="">
+          </div>
+          <table aria-label="Example checkout totals for the same chicken rice set" data-zh="同一份鸡饭，顾客要付多少钱？">
+            <thead><tr><th scope="col" data-zh="在哪买">Order</th><th scope="col" data-zh="顾客付多少">Customer pays</th><th scope="col" data-zh="跟店里比">vs walk-in</th></tr></thead>
+            <tbody id="prices"></tbody>
+          </table>
+          <p class="note" data-zh="已算上折扣、送餐费和服务费。">After discounts, delivery and service fees.</p>
+          <p id="finding"></p>
+          <a class="t-link" href="#calculator" data-zh="这笔账怎么算？↓">See what you keep ↓</a>
+        </aside>
       </section>
 
       <section class="block" id="calculator" aria-labelledby="question">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Margin calculator <span class="note">/ Sample figures only</span></p>
-            <h2 id="question">What do 10 deliveries add?</h2>
+            <p class="eyebrow"><span data-zh="鸡饭套餐">Chicken rice set</span> <span class="note" data-zh="/ 举个例子">/ Sample figures</span></p>
+            <h2 id="question" data-zh="老顾客改叫外卖，你会少赚多少？">What if regulars stop walking in?</h2>
           </div>
           <fieldset class="switch" id="channels">
-            <legend class="sr-only">Sample delivery channel</legend>
+            <legend class="sr-only" data-zh="选择示例平台">Choose an app for the example</legend>
             <label><input type="radio" name="channel" value="panda" checked><span>foodpanda</span></label>
             <label><input type="radio" name="channel" value="grab"><span>GrabFood</span></label>
           </fieldset>
         </div>
-        <noscript>Enable JavaScript for the calculator and order demo.</noscript>
+        <noscript>Enable JavaScript to compare the sample orders. 请启用 JavaScript 查看比价示例。</noscript>
         <div class="comparison">
           <div class="ticket">
-            <div class="row"><h3>Chicken rice set</h3><span class="note" id="campaign"></span></div>
+            <h3 data-zh="卖一份鸡饭，能赚多少？">One regular switches</h3>
             <table>
-              <thead><tr><th scope="col">Per order</th><th scope="col">Walk-in</th><th scope="col" id="channel-name"></th></tr></thead>
+              <thead><tr><th scope="col" data-zh="每份">Per order</th><th scope="col" data-zh="店里">Walk-in</th><th scope="col" id="channel-name"></th></tr></thead>
               <tbody id="amounts"></tbody>
             </table>
+            <p class="threshold" id="switch-cost" aria-live="polite"></p>
             <details>
-              <summary>Receipt and payout</summary>
+              <summary data-zh="看看收据和账单">Check the receipt and payout</summary>
               <div class="breakdown">
-                <h4>Customer receipt</h4>
+                <h4 data-zh="顾客收据">Customer receipt</h4>
                 <dl id="receipt"></dl>
-                <h4>Merchant statement</h4>
+                <h4 data-zh="平台给你的账单">Restaurant statement</h4>
                 <dl id="settlement"></dl>
                 <p id="funding"></p>
               </div>
@@ -71,92 +88,61 @@
           </div>
           <div class="scenario">
             <div class="row">
-              <h3><label for="replaced">Walk-ins replaced</label></h3>
+              <h3><label for="replaced" data-zh="猜猜有几单？">Walk-ins replaced</label></h3>
               <output for="replaced" id="count"></output>
             </div>
-            <p id="assumption">How many customers would have walked in without the app?</p>
+            <p id="assumption" data-zh="这 10 个叫外卖的人里，有几个本来会来店里买？">Of 10 app orders, how many customers would have walked in instead?</p>
             <input type="range" min="0" max="10" value="7" id="replaced" aria-describedby="assumption">
-            <div class="row note"><span>0 · All new</span><span>10 · All replaced</span></div>
+            <div class="row note"><span data-zh="0 · 都是新生意">0 · All new</span><span data-zh="10 · 本来都会来">10 · All switched</span></div>
             <div class="results" aria-live="polite" aria-atomic="true">
-              <div>Sales change<strong id="sales"></strong></div>
-              <div>Contribution change<strong id="gain"></strong></div>
+              <div><span id="sales-label">Change in sales</span><strong id="sales"></strong></div>
+              <div><span id="gain-label">Change in margin</span><strong id="gain"></strong></div>
             </div>
             <p class="threshold" id="threshold"></p>
             <details>
-              <summary>How we calculate this</summary>
+              <summary data-zh="怎么算的？">How the numbers work</summary>
               <div class="breakdown">
                 <p id="sales-formula"></p>
+                <p data-zh="卖了多少钱 = 菜价 − 你出的折扣 − 退款。">Sales are menu prices less your share of discounts and refunds.</p>
                 <p id="margin-formula"></p>
-                <p>Sales = menu price minus your discounts and refunds, before fees and commission.</p>
-                <p>Contribution = payout minus food and packaging, before labour, rent and other overheads.</p>
+                <p data-zh="赚了多少钱 = 收到的钱 − 食材和包装费，还没扣工资和租金。">Margin is your payout less food and packaging, before labour, rent and other overheads.</p>
               </div>
             </details>
           </div>
         </div>
       </section>
 
-      <section class="block" id="pricing" aria-labelledby="pilot-title">
-        <p class="eyebrow">Pilot pricing</p>
-        <h2 id="pilot-title">Daily price scans</h2>
-        <div class="pilot">
-          <div class="offer">
-            <p class="price-giant">S$99 <small>/ month</small></p>
-            <p>Track GrabFood and foodpanda prices and checkout offers against your walk-in menu.</p>
-            <div class="actions">
-              <a class="primary" href="/request/">Request a demo <span aria-hidden="true">→</span></a>
-              <span class="note">Reply within 24 hours.</span>
+      <section class="block pilot" aria-labelledby="pilot-title">
+        <div>
+          <p class="eyebrow" data-zh="每日比价">Daily price scans</p>
+          <h2 id="pilot-title" data-zh="生意多了，还是来店里的人少了？">New orders or lost walk-ins?</h2>
+          <p class="lead" data-zh="外卖便宜，不代表老顾客就不来店里了。">A lower price gives regulars a reason to switch. It doesn’t prove they did.</p>
+          <ol>
+            <li><h3 data-zh="先比比价">Find the cheaper checkout</h3><p data-zh="同一家店、同一道菜、同个时间，算上优惠和送餐费，看哪边便宜。">Compare the same dish at the same outlet and time, including vouchers and fees.</p></li>
+            <li><h3 data-zh="再看看店里的单有没有变少">Look for lost walk-ins</h3><p data-zh="拿两个星期一的午餐来比，一天有优惠，一天没有。店里和外卖各卖了几单？">Compare app and walk-in order counts on similar shifts with and without the offer.</p></li>
+            <li><h3 data-zh="算算最后赚了多少">Check what you keep</h3><p data-zh="你点头后，我们挑 10 单，拿收据跟平台账单对一对。扣掉成本，再看哪道菜、哪个时间、哪个平台、哪种优惠更划算。">With your permission, we match 10 receipts to payouts and costs to compare margins by dish, shift, app and offer.</p></li>
+          </ol>
+          <details>
+            <summary data-zh="两种优惠一起用，谁出钱？">Who pays for stacked discounts?</summary>
+            <div class="breakdown">
+              <p data-zh="有时，顾客能同时用店里的优惠和 pandapro 折扣。">A restaurant offer and a pandapro discount can appear together at checkout.</p>
+              <p data-zh="我们看优惠规则和平台账单，查清你出了多少钱。">We check your campaign terms and settlement statement before counting either discount as your cost.</p>
+              <p data-zh="收据上少写一项，不代表钱是你出的。">A missing line on a printed receipt alone doesn’t show who paid.</p>
             </div>
-          </div>
-          <div>
-            <ol>
-              <li><h3>Check 10 orders</h3><p>With permission, we match receipts to payouts, promo charges and food costs.</p></li>
-              <li><h3>Compare shifts with and without the offer</h3><p>Without similar shifts, we can only say how many new orders you need.</p></li>
-              <li><h3>Choose which offers to keep</h3><p>Compare sales and contribution by dish, shift, app and promotion.</p></li>
-            </ol>
-            <details>
-              <summary>Who paid for the pandapro discount?</summary>
-              <div class="breakdown">
-                <p>A missing receipt line doesn’t prove a billing error. Check the campaign terms and your payout.</p>
-                <p>foodpanda reports orders, revenue and new customers. Its API lists sponsors for shops. We haven’t confirmed that for Singapore restaurants combining offers.</p>
-              </div>
-            </details>
-          </div>
+          </details>
         </div>
-      </section>
-
-      <section class="block" id="ordering" aria-labelledby="direct-title">
-        <p class="eyebrow">Ordering demo</p>
-        <h2 id="direct-title">Table bookings &amp; takeaway</h2>
-        <p>Over three busy shifts, how many calls did you miss while you still had tables or takeaway slots?</p>
-        <details class="ordering-demo">
-          <summary>Try a booking or takeaway</summary>
-          <p>Guests, staff and AI agents share one menu and order book. Demo only: nothing leaves this tab.</p>
-          <div class="order-grid">
-            <div>
-              <fieldset class="switch" id="services">
-                <legend class="sr-only">Service</legend>
-                <label><input type="radio" name="service" value="takeaway" checked><span>Takeaway</span></label>
-                <label><input type="radio" name="service" value="table"><span>Book a table</span></label>
-              </fieldset>
-              <div class="order-fields">
-                <label id="menu-label">Dish<select id="dish"></select></label>
-                <label><span id="units">Portions</span><select id="quantity"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-              </div>
-              <fieldset class="switch" id="slots"><legend id="slot-label"></legend></fieldset>
-              <button type="button" class="primary" id="add"></button>
-            </div>
-            <div>
-              <div class="row"><h3>Sample order book</h3><button type="button" class="t-link" id="reset">Reset</button></div>
-              <p class="note" role="status" id="order-status"></p>
-              <ul id="orders"></ul>
-            </div>
-          </div>
-        </details>
+        <div class="offer" id="pricing">
+          <h3 data-zh="两个平台，每天帮你查">Track both apps every day</h3>
+          <p class="price-giant">S$99 <small data-zh="/ 月">/ month</small></p>
+          <p data-zh="哪些菜在 GrabFood 或 foodpanda 上比店里便宜？便宜多少？">See which dishes cost less on GrabFood or foodpanda than at your counter, and by how much.</p>
+          <div class="actions"><a class="primary" href="/request/"><span data-zh="帮我比个价">Get my free price check</span> <span aria-hidden="true">→</span></a></div>
+          <p class="check-note" data-zh="先免费试一道菜，不用给卡号，也不用先订。">Try one dish first. No card or subscription.</p>
+        </div>
       </section>
     </main>
     <footer class="ranger-status">
-      <div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a> <span>Offline Model Company · Singapore</span></div>
-      <a class="t-link" href="#top">Back to top ↑</a>
+      <div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a> <span data-zh="Offline Model Company · 新加坡">Offline Model Company · Singapore</span></div>
+      <div class="st-right"><a class="t-link" href="/ordering/" data-zh="直接点餐演示">Direct ordering demo</a><a class="t-link" href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></div>
     </footer>
   </div>
 </body>

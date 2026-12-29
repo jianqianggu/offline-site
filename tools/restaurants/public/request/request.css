@@ -1,5 +1,5 @@
 main {
-  margin-block: auto;
+  margin-bottom: auto;
   padding-block: clamp(32px, 6vh, 76px);
   display: grid;
   grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
@@ -8,7 +8,9 @@ main {
 }
 h1 { font-size: clamp(40px, 4.9vw, 60px); }
 h1:focus { outline: none; }
-.stall { width: min(88%, 370px); margin-top: 32px; justify-self: start; }
+html:lang(zh) h1 { font-size: clamp(31px, 4.3vw, 48px); text-wrap: balance; }
+html:lang(zh) #subscription .primary { padding-inline: 12px; }
+.stall { width: min(82%, 324px); margin-top: 32px; }
 label { display: block; color: var(--cyan); font-weight: 700; margin-bottom: 19px; }
 input, textarea { font: inherit; font-weight: 400; font-size: 17px; line-height: 1.35; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }

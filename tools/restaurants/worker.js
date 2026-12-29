@@ -126,12 +126,12 @@ function validCheckout(url) {
 async function readForm(request) {
   if (request.headers.get('Origin') !== new URL(request.url).origin ||
       request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
-    return json({ error: 'Please submit the form on this site.' }, 403);
+    return json({ error: 'Please submit the form on this site.', errorZh: '请在这个网站上填表。' }, 403);
   }
   const length = Number(request.headers.get('Content-Length'));
-  if (!length || length > 14000) return json({ error: 'Check the length of your request.' }, 413);
+  if (!length || length > 14000) return json({ error: 'Check the length of your request.', errorZh: '请看一下内容是不是太长了。' }, 413);
   const body = await request.json().catch(() => null);
-  if (!body) return json({ error: 'Invalid request.' }, 400);
+  if (!body) return json({ error: 'Invalid request.', errorZh: '没收到内容，请再发一次。' }, 400);
   return key => typeof body[key] === 'string' ? body[key].trim() : '';
 }
 
@@ -142,16 +142,16 @@ async function submit(request, env) {
   const restaurant = field('restaurant');
   const tracking = field('tracking');
   if (contact.length > 320 || !validContact(contact)) {
-    return json({ error: 'Enter an email address or a contact link starting with https://.', field: 'contact' }, 400);
+    return json({ error: 'Enter an email address or a contact link starting with https://.', errorZh: '请留个电邮地址，或贴上以 https:// 开头的联系链接。', field: 'contact' }, 400);
   }
   if (!restaurant || restaurant.length > 600) {
-    return json({ error: 'Describe your restaurant in up to 600 characters.', field: 'restaurant' }, 400);
+    return json({ error: 'Describe your restaurant in up to 600 characters.', errorZh: '说说你的店，600 字以内就好。', field: 'restaurant' }, 400);
   }
   if (!tracking || tracking.length > 1200) {
-    return json({ error: 'Tell us what you want to track in up to 1,200 characters.', field: 'tracking' }, 400);
+    return json({ error: 'Tell us what you want to track in up to 1,200 characters.', errorZh: '说说你想查什么，1,200 字以内就好。', field: 'tracking' }, 400);
   }
   const { success } = await env.SUBMISSIONS.limit({ key: request.headers.get('CF-Connecting-IP') });
-  if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
+  if (!success) return json({ error: 'Too many requests. Try again in a minute.', errorZh: '刚才发了好几次，等一分钟再试吧。' }, 429);
   return json(await env.INBOX.getByName('inbox').submit(contact, restaurant, tracking), 201);
 }
 
@@ -174,9 +174,9 @@ export default {
       if (field instanceof Response) return field;
       const reply = field('reply');
       const checkout = field('checkout');
-      if (!reply || reply.length > 2000) return json({ error: 'Enter a reply of up to 2,000 characters.' }, 400);
+      if (!reply || reply.length > 2000) return json({ error: 'Enter a reply of up to 2,000 characters.', errorZh: '写下你的回复，别超过 2,000 字。' }, 400);
       if (checkout && !validCheckout(checkout)) {
-        return json({ error: 'Use a live https://buy.stripe.com/ link without extra parameters.' }, 400);
+        return json({ error: 'Use a live https://buy.stripe.com/ link without extra parameters.', errorZh: '请用正式的 https://buy.stripe.com/ 付款链接，后面别加其他内容。' }, 400);
       }
       return await inbox.publish(id, reply, checkout || null) ? json({ published: true }) : notFound();
     }

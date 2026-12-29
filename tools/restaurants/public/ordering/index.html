@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-SG" data-theme="black">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-zh="试试点餐和订位 | offline.sg">Direct ordering demo for restaurants | offline.sg</title>
+  <meta name="description" content="Try a sample takeaway order or table booking without sending it to a restaurant." data-zh="试试打包或订位，不会真的下单。">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/restaurants.css">
+  <script type="module" src="/orders.js"></script>
+</head>
+<body>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <a class="r-dir" href="/">/restaurants/</a><span class="r-file">ordering</span></div>
+      <button type="button" id="language" lang="zh-SG">中文</button>
+      <div class="mode-group" role="group" aria-label="Display theme" data-zh="显示主题">
+        <button type="button" class="mode-btn active" data-set-theme="black" aria-pressed="true" data-zh="黑色">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue" aria-pressed="false" data-zh="蓝色">blue</button>
+        <button type="button" class="mode-btn" data-set-theme="ubuntu" aria-pressed="false">ubuntu</button>
+      </div>
+    </header>
+    <main id="ordering">
+      <p class="eyebrow" data-zh="试试直接跟店里点餐">Direct ordering demo</p>
+      <h1 data-zh="订位和打包">Bookings &amp; takeaway</h1>
+      <p data-zh="顾客跟店员看到的是同一份订单。">Guests and staff share one order book in this example.</p>
+      <p class="p-head" data-zh="这里只是试一试，不会真的下单。">Nothing leaves this tab.</p>
+      <noscript>Enable JavaScript to try a booking or takeaway order. 请打开 JavaScript 试用点餐和订位。</noscript>
+      <div class="order-grid">
+        <div>
+          <fieldset class="switch" id="services">
+            <legend class="sr-only" data-zh="怎么点">Service</legend>
+            <label><input type="radio" name="service" value="takeaway" checked><span data-zh="打包">Takeaway</span></label>
+            <label><input type="radio" name="service" value="table"><span data-zh="订位">Book a table</span></label>
+          </fieldset>
+          <div class="order-fields">
+            <label id="menu-label"><span data-zh="吃什么？">Dish</span>
+              <select id="dish" name="dish">
+                <option value="rice" data-stock="4" data-price="1200" data-zh="鸡饭套餐">Chicken rice set</option>
+                <option value="noodles" data-stock="3" data-price="850" data-zh="叉烧面">Char siew noodles</option>
+                <option value="soup" data-stock="0" data-price="750" data-zh="鱼汤" disabled>Fish soup</option>
+              </select>
+            </label>
+            <label><span id="units">Portions</span><select id="quantity"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          </div>
+          <fieldset class="switch" id="slots"><legend id="slot-label"></legend></fieldset>
+          <button type="button" class="primary" id="add"></button>
+        </div>
+        <div>
+          <div class="row"><h2 data-zh="刚才试的订单">Sample order book</h2><button type="button" class="t-link" id="reset" data-zh="重新来过">Reset</button></div>
+          <p class="note" role="status" id="order-status"></p>
+          <ul id="orders"></ul>
+        </div>
+      </div>
+      <details><summary data-zh="忙到没空接电话，会不会少做几单？">Do missed calls cost you orders?</summary>
+        <p class="breakdown" data-zh="挑三个最忙的时段，看看还有空位或能接打包单时，漏接了几个电话。">For three busy shifts, count missed calls when you still have tables or pickup slots.</p>
+      </details>
+      <div class="actions"><a class="t-link" href="/" data-zh="← 比比店里和外卖的价钱">← Compare walk-in and app prices</a></div>
+    </main>
+    <footer class="ranger-status"><div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a><span data-zh="Offline Model Company · 新加坡">Offline Model Company · Singapore</span></div></footer>
+  </div>
+</body>
+</html>

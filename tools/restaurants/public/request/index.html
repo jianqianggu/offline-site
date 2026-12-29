@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Request a restaurant demo | offline.sg</title>
-  <meta name="description" content="Tell us about your restaurant and the delivery prices or promotions you want to track.">
+  <title data-zh="帮我比个价 | offline.sg">Free walk-in vs app price check | offline.sg</title>
+  <meta name="description" content="Tell us your outlet, dish and walk-in price. We’ll check GrabFood and foodpanda and reply within 24 hours." data-zh="告诉我们店名、菜名和店里的价钱。我们帮你查 GrabFood 和 foodpanda，24 小时内回你。">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
@@ -16,54 +16,56 @@
   <div class="term-shell">
     <header class="term-top">
       <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <a class="r-dir" href="/">/restaurants/</a><span class="r-file">request</span></div>
-      <div class="mode-group" role="group" aria-label="Display theme">
-        <button type="button" class="mode-btn active" data-set-theme="black" aria-pressed="true">black</button>
-        <button type="button" class="mode-btn" data-set-theme="blue" aria-pressed="false">blue</button>
+      <button type="button" id="language" lang="zh-SG">中文</button>
+      <div class="mode-group" role="group" aria-label="Display theme" data-zh="显示主题">
+        <button type="button" class="mode-btn active" data-set-theme="black" aria-pressed="true" data-zh="黑色">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue" aria-pressed="false" data-zh="蓝色">blue</button>
         <button type="button" class="mode-btn" data-set-theme="ubuntu" aria-pressed="false">ubuntu</button>
       </div>
     </header>
     <main>
       <div class="intro">
-        <p class="eyebrow">Daily price scans</p>
-        <h1 id="title" tabindex="-1">Request a demo</h1>
-        <p class="lead" id="intro">We’ll reply within 24 hours.</p>
+        <p class="eyebrow" data-zh="免费比价">Free price check</p>
+        <h1 id="title" tabindex="-1" data-zh="哪道菜？我们帮你看看。">Is your dish cheaper on the apps?</h1>
+        <p class="lead" id="intro" data-zh="我们帮你查 GrabFood 和 foodpanda，算上优惠和送餐费，看看哪边便宜。">We’ll compare your walk-in price with GrabFood and foodpanda after discounts and fees.</p>
         <img class="stall" src="/stall.svg" alt="" width="176" height="112">
       </div>
       <div>
         <form id="request" method="post" hidden>
-          <label>Email or contact link
-            <input type="text" name="contact" required maxlength="320" autocapitalize="none" spellcheck="false" placeholder="you@example.com or https://…">
+          <label><span data-zh="店叫什么？开在哪里？">Your restaurant and outlet</span>
+            <textarea name="restaurant" required maxlength="600" rows="2" placeholder="Bedok Chicken Rice, Block 16" data-zh="比如：勿洛鸡饭，第 16 座"></textarea>
           </label>
-          <label>Tell us about your restaurant
-            <textarea name="restaurant" required maxlength="600" rows="3" placeholder="We run two chicken rice stalls in Bedok."></textarea>
+          <label><span data-zh="哪道菜？店里卖多少？想查什么？">Dish, walk-in price and what to check</span>
+            <textarea name="tracking" required maxlength="1200" rows="4" placeholder="Our chicken rice set is S$12. Can regulars get it for less on either app at lunch?" data-zh="我家的鸡饭套餐卖 S$12。中午叫外卖会不会更便宜？"></textarea>
           </label>
-          <label>What would you like to track?
-            <textarea name="tracking" required maxlength="1200" rows="4" placeholder="Compare our lunch set on GrabFood and foodpanda after discounts."></textarea>
+          <label><span data-zh="怎么联系你？留个电邮或链接">Email or contact link</span>
+            <input type="text" name="contact" required maxlength="320" autocapitalize="none" spellcheck="false" placeholder="you@example.com or https://…" data-zh="you@example.com 或 https://…">
           </label>
-          <p class="note">Leave out receipts and customer details.</p>
-          <p class="note">We use your contact to reply and delete requests after 30 days.</p>
-          <button id="send" class="primary" type="submit">Send request →</button>
+          <p class="note" data-zh="不用发收据，也别填顾客的资料。">Leave out receipts and customer details.</p>
+          <p class="note" data-zh="联系方式只用来回你，30 天后我们会删掉这些资料。">We use your contact to reply and delete requests after 30 days.</p>
+          <button id="send" class="primary" type="submit" data-zh="帮我比个价 →">Get my free price check →</button>
+          <p class="check-note" data-zh="24 小时内回你，免费，不用订阅。">Reply within 24 hours · No subscription</p>
         </form>
         <section id="follow" aria-labelledby="reply-title" hidden>
           <h2 id="reply-title"></h2>
           <p id="reply"></p>
-          <p id="subscription" hidden><a class="primary" id="checkout" rel="noreferrer noopener" target="_blank">Subscribe · S$99/month ↗</a></p>
-          <label>Private follow-up link
+          <p id="subscription" hidden><a class="primary" id="checkout" rel="noreferrer noopener" target="_blank" data-zh="每天帮我查 · 每月 S$99 ↗">Daily price scans · S$99/month ↗</a></p>
+          <label><span data-zh="用这个链接看回复">Private follow-up link</span>
             <input type="text" id="link" readonly>
           </label>
-          <p class="note">Anyone with this link can read the reply or delete the request.</p>
+          <p class="note" data-zh="别把链接发给别人。拿到链接的人都能看回复，也能删掉这次查询。">Anyone with this link can read the reply or delete the request.</p>
           <p class="note" id="expiry"></p>
           <div class="actions">
-            <button id="copy-link" type="button" class="primary">Copy link</button>
-            <button id="remove" type="button" class="t-link">Delete request</button>
+            <button id="copy-link" type="button" class="primary" data-zh="复制链接">Copy link</button>
+            <button id="remove" type="button" class="t-link" data-zh="删掉这次查询">Delete request</button>
           </div>
         </section>
         <p id="status" role="status"></p>
-        <noscript>Enable JavaScript to send a request or check a reply.</noscript>
-        <a class="t-link back" href="/">← Back to restaurants</a>
+        <noscript>Enable JavaScript to send a request or check a reply. 请打开 JavaScript 才能比价和看回复。</noscript>
+        <a class="t-link back" href="/" data-zh="← 回去看看比价例子">← Walk-in vs app prices</a>
       </div>
     </main>
-    <footer class="ranger-status"><div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a><span>Offline Model Company · Singapore</span></div></footer>
+    <footer class="ranger-status"><div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a><span data-zh="Offline Model Company · 新加坡">Offline Model Company · Singapore</span></div></footer>
   </div>
 </body>
 </html>
