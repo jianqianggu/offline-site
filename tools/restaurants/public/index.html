@@ -95,14 +95,24 @@
       </section>
 
       <section class="block" id="pricing" aria-labelledby="pilot-title">
-        <p class="eyebrow">Pilot pricing <span class="note">/ Proposed rates in SGD</span></p>
-        <h2 id="pilot-title">Check one outlet first.</h2>
+        <p class="eyebrow">Pilot pricing</p>
+        <h2 id="pilot-title">Daily price scans</h2>
         <div class="pilot">
+          <div class="offer">
+            <p class="price-giant">S$99 <small>/ month</small></p>
+            <p>Compare your walk-in menu with GrabFood and foodpanda every day. See which prices and checkout offers changed.</p>
+            <div class="actions">
+              <button type="button" id="copy" class="primary">Copy pilot request</button>
+              <a class="t-link" id="share" hidden target="_blank" rel="noopener noreferrer">Choose WhatsApp chat ↗</a>
+            </div>
+            <p class="note" id="feedback" role="status">Send it to the person who shared this page. Leave out customer details and receipts.</p>
+            <textarea aria-label="Pilot request to copy" id="manual" hidden readonly rows="5"></textarea>
+          </div>
           <div>
             <ol>
-              <li><h3>Match 10 real orders</h3><p>Compare menus, checkout totals and receipts with payouts, promo funding and food costs. We use only records shared with consent and prices from normal local checkouts.</p></li>
-              <li><h3>Compare similar shifts</h3><p>Ten orders show what you kept, not who would have walked in. We compare walk-ins, sales and contribution on similar shifts with and without the app or offer. Without a fair comparison, we report only the break-even point.</p></li>
-              <li><h3>Decide which offers to keep</h3><p>See the difference by dish, time, channel and campaign. We check what your existing reports already cover before proposing new software.</p></li>
+              <li><h3>Start with 10 real orders</h3><p>Match local checkout prices and receipts to payouts, promo funding and food costs. We use only records shared with consent.</p></li>
+              <li><h3>Compare similar shifts</h3><p>Ten orders show what you kept, not who would have walked in. Compare shifts with and without the app or offer. Without a fair comparison, we report only the break-even point.</p></li>
+              <li><h3>Decide which offers to keep</h3><p>Check what your reports already cover. Look for changes in sales and contribution by dish, time, channel and campaign.</p></li>
             </ol>
             <details>
               <summary>What can foodpanda already tell me?</summary>
@@ -112,28 +122,12 @@
               </div>
             </details>
           </div>
-          <div class="offer">
-            <h3>10-order margin review</h3>
-            <p class="price-giant">S$250 <small>/ outlet · once</small></p>
-            <p>One review and a walkthrough of the numbers. No subscription.</p>
-            <div class="actions">
-              <button type="button" id="copy" class="primary">Copy review request</button>
-              <a class="t-link" id="share" hidden target="_blank" rel="noopener noreferrer">Choose WhatsApp chat ↗</a>
-            </div>
-            <p class="note" id="feedback" role="status">Send it to the person who shared this page. Leave out customer details and receipts.</p>
-            <textarea aria-label="Review request to copy" id="manual" hidden readonly rows="5"></textarea>
-          </div>
         </div>
       </section>
 
       <section class="block" id="ordering" aria-labelledby="direct-title">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Optional pilot <span class="note">/ Proposed rate</span></p>
-            <h2 id="direct-title">Direct booking &amp; takeaway</h2>
-          </div>
-          <p class="price-giant">S$99 <small>/ outlet / month</small></p>
-        </div>
+        <p class="eyebrow">Ordering preview</p>
+        <h2 id="direct-title">Direct booking &amp; takeaway</h2>
         <p>First, count missed calls over three busy shifts. How many callers wanted a table or takeaway when you still had room? If the kitchen was already full, another order channel won’t help.</p>
         <details class="ordering-demo">
           <summary>Try a sample booking or takeaway order</summary>

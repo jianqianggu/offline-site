@@ -110,12 +110,11 @@ li::marker { color: var(--muted); }
 li + li { margin-top: 23px; }
 li p { margin-top: 6px; }
 .offer { border: 1px solid var(--line); padding: clamp(20px, 2.4vw, 34px); }
-.price-giant { margin: 13px 0 16px; }
+.price-giant { margin: 0 0 16px; }
 .price-giant small { font-size: 18px; color: var(--ink-dim); font-weight: 400; letter-spacing: normal; }
 #feedback { margin-top: 15px; }
 select, textarea { background: var(--bg); color: var(--ink); border: 1px solid var(--muted); width: 100%; display: block; margin-top: 6px; padding: 8px; min-height: 44px; }
-#ordering .price-giant { margin: 0; font-size: 35px; }
-#ordering .section-head { margin-bottom: 16px; }
+#direct-title { margin-bottom: 16px; }
 #ordering > p, .ordering-demo > p { max-width: 78ch; }
 .ordering-demo > p { margin: 22px 0; }
 .order-fields { display: flex; gap: 16px; margin-block: 20px; }
@@ -163,7 +162,6 @@ select, textarea { background: var(--bg); color: var(--ink); border: 1px solid v
   tbody tr:last-child > * { font-size: 17px; }
   .results { font-size: 15px; gap: 8px; }
   .price-giant small { font-size: 16px; }
-  #ordering .section-head { gap: 12px; }
   .order-fields { gap: 9px; }
   .order-fields select { padding-inline: 5px; font-size: 16px; }
   .order-grid { grid-template-columns: minmax(0, 1fr); }

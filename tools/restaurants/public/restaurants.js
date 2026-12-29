@@ -89,7 +89,7 @@ slider.addEventListener('input', compare);
 showOrder();
 setupOrders(money);
 
-const request = 'Hi, I’d like to discuss the 10-order review at restaurants.offline.sg. Can we compare delivery sales with walk-in margins at one outlet? I’m available at:';
+const request = 'Hi, I’m interested in the S$99/month daily price scans for GrabFood and foodpanda at restaurants.offline.sg. I’m available at:';
 const share = el('share');
 share.href = 'https://wa.me/?text=' + encodeURIComponent(request);
 share.hidden = false;
