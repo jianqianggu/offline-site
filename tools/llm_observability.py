@@ -352,7 +352,7 @@ def render_html(latest: Dict[str, Any]):
             if name == "Ollama" and svc["state"] == "degraded":
                 action = "Restore bge-small-en-v1.5-f16 in Ollama and verify embeddings."
             items.append(f'<li><strong>{escape(name)}</strong> {escape(action)}</li>')
-    actions = "<ul>" + "".join(items) + "</ul>" if items else "<p>No open items.</p>"
+    actions = "<ul>" + "".join(items) + "</ul>" if items else "<p>No issues.</p>"
 
     cards = ""
     for svc in latest["services"]:
@@ -376,7 +376,7 @@ def render_html(latest: Dict[str, Any]):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="60">
-<title>LLM Observability</title>
+<title>Service status · offline.sg</title>
 <style>
 body{{font-family:-apple-system,system-ui,sans-serif;background:#0d1117;color:#c9d1d9;max-width:1080px;margin:24px auto;padding:0 18px;}}
 a{{color:#79c0ff;}} h2{{font-size:19px;margin:24px 0 10px;}} h1{{font-size:26px;margin:20px 0 6px;}}
@@ -405,15 +405,15 @@ h1{{color:#58a6ff;}}
 </style>
 </head>
 <body>
-<nav><a href="/llm/">Models</a> · <a href="/uncaged/">Uncaged availability and speed</a></nav>
-<h1>LLM Observability</h1>
+<nav><a href="/llm/">Models</a> · <a href="/uncaged/">Uncaged</a></nav>
+<h1>Service status</h1>
 <div class="ts">Checked {escape(latest["ts"][:19].replace("T", " "))} UTC</div>
-<h2>Action items</h2>
+<h2>Issues</h2>
 <div class="actions{'' if items else ' clear'}">{actions}</div>
 <h2>Services</h2>
 <div class="grid">{cards}</div>
-<h2>Recent history · last {len(rows)} checks</h2>
-<div class="ts">Green means healthy or on standby. Red means a check needs attention.</div>
+<h2>Last {len(rows)} checks</h2>
+<div class="ts">Green: healthy or on standby. Red: failed check.</div>
 <div class="spark">{spark}</div>
 </body>
 </html>'''

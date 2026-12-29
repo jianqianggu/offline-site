@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM Endpoints Hub</title>
+    <title>Models &amp; API · offline.sg</title>
     <style>
         :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--border:#334155;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -50,7 +50,8 @@
         .bench-table{width:100%;border-collapse:collapse;font-size:0.76rem;margin:0.5rem 0 0.75rem;font-family:var(--mono)}
         .bench-table th{border-bottom:1px solid var(--border);text-align:left;padding:0.45rem 0.6rem;color:var(--muted);font-weight:600}
         .bench-table td{padding:0.45rem 0.6rem;border-bottom:1px solid rgba(51,65,85,.4)}
-        .footnote{color:#64748b;font-size:0.7rem;line-height:1.45;margin-bottom:0.35rem}
+        .footnote{color:var(--muted);font-size:0.75rem;line-height:1.45;margin-bottom:0.35rem}
+        details summary{color:var(--accent);cursor:pointer;margin-bottom:0.35rem}
         .chat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem;margin-bottom:0.6rem}
         @media(max-width:650px){
             body,.card{padding:0.8rem;overflow-wrap:anywhere}
@@ -60,8 +61,8 @@
     </style>
 </head>
 <body>
-    <h1>LLM Endpoints Hub</h1>
-    <p class="sub">LiteLLM with Strata and llama.cpp on the RX 7900 XTX</p>
+    <h1>Models &amp; API</h1>
+    <p class="sub">RX 7900 XTX, DGX Spark and cloud models</p>
 
     <!-- LiteLLM Gateway Card -->
     <div class="card">
@@ -73,11 +74,9 @@
 
         <!-- Inline Chat & Connectivity Panel -->
         <div style="background:#0b1120;border:1px solid #1e293b;border-radius:0.5rem;padding:1.25rem;margin:1rem 0">
-            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test Chat &amp; Connectivity <span id="chat-model-badge" class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen3.8-flash-next</span></h2>
+            <h2 style="font-size:1.05rem;margin-bottom:0.4rem">Test chat <span id="chat-model-badge" class="badge" style="background:rgba(56,189,248,.15);color:var(--accent);border:1px solid var(--accent)">qwen3.8-flash-next</span></h2>
             <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.75rem;line-height:1.4">
-                Test a configured chat model via <code>https://offline.sg/models/v1</code>.
-                Your LiteLLM API key stays in browser session memory and is not saved to localStorage or external trackers.
-                
+                This page sends your key to <code>/models/v1</code> but doesn’t save it.
             </p>
             <div class="chat-fields">
                 <div>
@@ -87,13 +86,13 @@
                     </select>
                 </div>
                 <div>
-                    <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-key">LiteLLM API Key (in-memory only)</label>
-                    <input type="password" id="chat-key" class="chat-input" placeholder="Bearer key for LiteLLM..." autocomplete="off" spellcheck="false">
+                    <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-key">LiteLLM API key</label>
+                    <input type="password" id="chat-key" class="chat-input" autocomplete="off" spellcheck="false">
                 </div>
             </div>
             <div style="margin-bottom:0.6rem">
                 <label style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:0.25rem" for="chat-prompt">Prompt</label>
-                <textarea id="chat-prompt" class="chat-textarea" rows="3" placeholder="Enter prompt, e.g. Calculate 17 * 23..."></textarea>
+                <textarea id="chat-prompt" class="chat-textarea" rows="3" placeholder="What’s 17 × 23?"></textarea>
             </div>
             <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap">
                 <button id="chat-send-btn" class="btn btn-primary" onclick="sendChat()">Send</button>
@@ -104,76 +103,71 @@
                 <span id="chat-usage" style="font-size:0.72rem;font-family:var(--mono);color:var(--muted);margin-left:auto"></span>
             </div>
             <div id="chat-error" style="display:none;background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fca5a5;padding:0.5rem 0.75rem;border-radius:0.375rem;font-size:0.8rem;margin-bottom:0.75rem"></div>
-            <pre id="chat-output" style="min-height:3.5rem;white-space:pre-wrap;word-break:break-word;font-size:0.82rem;color:var(--text);margin-bottom:0.5rem">Ready. Response will appear here.</pre>
-            <p style="color:#64748b;font-size:0.7rem">
-                Responses stream as they arrive. Output length follows the model and API key limits.
-            </p>
+            <pre id="chat-output" style="min-height:3.5rem;white-space:pre-wrap;word-break:break-word;font-size:0.82rem;color:var(--text);margin-bottom:0.5rem">Response</pre>
+            <p class="footnote">Your model and API key set the output limit.</p>
         </div>
 
-        <h3>Local 7900 XTX Models</h3>
+        <h3>RX 7900 XTX models</h3>
         <div class="model-list">
             <div class="model-item">
                 <strong id="m-strata">qwen3.8-flash-next</strong>
-                <span>Qwen3.8 Flash Next • IQ3_S • 128K context (131072) <span class="tag tag-local">Strata HIP</span><span class="tag" style="background:#0c4a6e;color:#7dd3fc">default</span></span>
+                <span>IQ3_S • 131,072-token context <span class="tag tag-local">Strata HIP</span><span class="tag" style="background:#0c4a6e;color:#7dd3fc">default</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen3.8-flash-next')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-qwen4">qwen4-35b</strong>
-                <span>Qwen4 35B MoE (3B active) + 20.5B engram • UD-IQ4_XS • 256K context (262144) • engram table on SSD • 71.2 tok/s decode • 3083.1 tok/s prefill (4.4K-tok) <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp b13024</span><span class="tag" style="background:#14532d;color:#86efac">qualified 71.2 tok/s</span></span>
+                <span>35B MoE (3B active) • UD-IQ4_XS • 262,144-token context <span class="tag tag-vision">vision</span><span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen4-35b')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-q4b">qwen3.5-4b</strong>
-                <span>4B Dense • 102.5 tok/s decode • 739.2 tok/s prefill (71-tok) <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 102.5 tok/s</span></span>
+                <span>4B dense <span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen3.5-4b')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-q36">qwen3.6-35b</strong>
-                <span>35B MoE • 76.5 tok/s decode • 423.3 tok/s prefill (71-tok) <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 76.5 tok/s</span></span>
+                <span>35B MoE <span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen3.6-35b')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-inkling2">inkling-2-mini-uncensored</strong>
-                <span>26.4B MoE (3.4B active) • AD-IQ4_XS • 50.2 tok/s decode • 260.1 tok/s prefill <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 50.2 tok/s</span></span>
+                <span>26.4B MoE (3.4B active) • AD-IQ4_XS <span class="tag tag-vision">vision</span><span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('inkling-2-mini-uncensored')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-uncen">qwen3.8-uncensored</strong>
-                <span>27B Vision • 35.5 tok/s decode • 241.2 tok/s prefill (71-tok) <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 35.5 tok/s</span></span>
+                <span>27B <span class="tag tag-vision">vision</span><span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen3.8-uncensored')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-q38">qwen3.8-27b</strong>
-                <span>27B Dense • 30.8 tok/s decode • 209.9 tok/s prefill (71-tok) <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 30.8 tok/s</span></span>
+                <span>27B dense <span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('qwen3.8-27b')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-fara">fara1.5</strong>
-                <span>27B Vision • 30.2 tok/s decode • 206.9 tok/s prefill (71-tok) <span class="tag tag-vision">vision</span> <span class="tag tag-local">llama.cpp</span><span class="tag" style="background:#14532d;color:#86efac">qualified 30.2 tok/s</span></span>
+                <span>27B <span class="tag tag-vision">vision</span><span class="tag tag-local">llama.cpp</span></span>
                 <button class="copy-btn" onclick="copyModel('fara1.5')">Copy</button>
             </div>
             <div class="model-item">
                 <strong id="m-bge">bge-small-en-v1.5-f16</strong>
-                <span>Embedding • 384 dim <span class="tag tag-local">ollama</span><span class="tag" style="background:#1e293b;color:#94a3b8">embeddings</span></span>
+                <span>384-dimensional embeddings <span class="tag tag-local">Ollama</span></span>
                 <button class="copy-btn" onclick="copyModel('bge-small-en-v1.5-f16')">Copy</button>
             </div>
         </div>
 
         <!-- Verified Benchmarks Table -->
-        <h3>Verified Benchmarks (Local Chat Models)</h3>
-        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            Qualification gate: strictly &gt;20 generated tokens/second (factual static runs on RX 7900 XTX; Inkling 2 Mini verified 2026-12-01 on llama.cpp b12858). Switch-ready measures managed backend activation time from cold stop. All 7 llama.cpp chat models in this table qualified (qwen4-35b verified 2026-12-06 on llama.cpp b13024).
-        </p>
+        <h3>RX 7900 XTX benchmarks</h3>
+        <p class="footnote">All seven llama.cpp models generated more than 20 tokens per second.</p>
         <div style="overflow-x:auto">
             <table class="bench-table">
                 <thead>
                     <tr>
                         <th>Model</th>
                         <th>Architecture</th>
-                        <th>Warm Decode</th>
-                        <th>Prefill Throughput</th>
-                        <th>Managed Switch-Ready</th>
-                        <th>Status</th>
+                        <th>Warm decode</th>
+                        <th>Prefill</th>
+                        <th>Cold start</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -181,9 +175,8 @@
                         <td style="color:var(--accent)">qwen4-35b</td>
                         <td>35B MoE + engram on SSD (llama.cpp b13024)</td>
                         <td style="color:#22c55e;font-weight:600">71.15 tok/s</td>
-                        <td>3083.1 tok/s (4.4K-tok)&Dagger;&Dagger;</td>
+                        <td>3083.1 tok/s (4,392 tokens)</td>
                         <td>10.6 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">qwen3.5-4b</td>
@@ -191,7 +184,6 @@
                         <td style="color:#22c55e;font-weight:600">102.52 tok/s</td>
                         <td>739.19 tok/s (71-tok)*</td>
                         <td>3.08 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">qwen3.6-35b</td>
@@ -199,7 +191,6 @@
                         <td style="color:#22c55e;font-weight:600">76.50 tok/s</td>
                         <td>423.29 tok/s (71-tok)*</td>
                         <td>15.47 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">inkling-2-mini-uncensored</td>
@@ -207,7 +198,6 @@
                         <td style="color:#22c55e;font-weight:600">50.22 tok/s</td>
                         <td>260.13 tok/s (65-tok)</td>
                         <td>20.0 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">qwen3.8-uncensored</td>
@@ -215,7 +205,6 @@
                         <td style="color:#22c55e;font-weight:600">35.46 tok/s</td>
                         <td>241.21 tok/s (71-tok)*</td>
                         <td>11.54 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">qwen3.8-27b</td>
@@ -223,7 +212,6 @@
                         <td style="color:#22c55e;font-weight:600">30.82 tok/s</td>
                         <td>209.89 tok/s (71-tok)*</td>
                         <td>12.41 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                     <tr>
                         <td style="color:var(--accent)">fara1.5</td>
@@ -231,34 +219,32 @@
                         <td style="color:#22c55e;font-weight:600">30.18 tok/s</td>
                         <td>206.94 tok/s (71-tok)*</td>
                         <td>12.57 s</td>
-                        <td><span class="badge badge-live">Qualified</span></td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <p class="footnote">
-            * <strong>llama.cpp workload:</strong> 3 matched runs of fresh 71-token prompts and 256 generated tokens each (cache_n0, median values).
-        </p>
-        <p class="footnote">
-            &Dagger;&Dagger; <strong>qwen4-35b workload (2026-12-06):</strong> UD-IQ4_XS, q8_0 KV, engram table lazy-read from NVMe. Decode is the median of 2 runs of 512 generated tokens (70.8, 71.5 tok/s); prefill is one fresh 4392-token prompt. Switch-ready is model load to server ready. Resident RAM after load: 1.4 GB (the 11.5 GB engram table stays on SSD). <strong>256K context:</strong> served at 262,144 tokens with the vision projector on CPU (<code>--no-mmproj-offload</code>) to make room for the KV cache; VRAM ~23.9 / 24.0 GiB under full load. A 251,456-token needle-in-a-haystack prompt was answered correctly (prefill 246.9 s at 1018.4 tok/s, decode 32.5 tok/s at that depth); short-context decode is unchanged at ~70 tok/s. Full-length prompts can exceed Cloudflare's proxy timeout on offline.sg; use LAN or Tailscale.
-        </p>
-        <p class="footnote">
-            ‡ <strong>LAN TTFT &amp; Streaming:</strong> Real LAN backend SSE first-content TTFT: 4226 prompt tokens in 4.65s (engine prefill 4.60s); 8846 prompt tokens in 8.46s (engine prefill 8.41s). Streaming also works through <code>https://offline.sg/models/v1</code>; these timings are LAN only.
-        </p>
+        <p class="footnote">Long Qwen4 prompts can time out on Cloudflare. Use LAN or Tailscale for the full 256K context.</p>
+        <details class="footnote">
+            <summary>How we tested</summary>
+            <p>* Median of three uncached runs (<code>cache_n0</code>): 71 tokens in, 256 out.</p>
+            <p><strong>Cold start:</strong> Time from loading the model until the server accepts requests.</p>
+            <p><strong>Inkling 2 Mini:</strong> Tested 1 Dec 2026 on llama.cpp b12858.</p>
+            <p><strong>Qwen4, 6 Dec 2026:</strong> One fresh 4,392-token prompt. Median decode over two 512-token runs (70.8 and 71.5 tok/s).</p>
+            <p><strong>Memory:</strong> 1.4 GB RAM after loading. At 256K with q8_0 KV and the vision projector on CPU (<code>--no-mmproj-offload</code>), VRAM use reached 23.9 of 24 GiB.</p>
+            <p><strong>SSD:</strong> Qwen4 reads only the rows it needs from its 20.5B-parameter engram table (<code>per_layer_token_embd</code>, IQ4_NL, 11.5 GB on NVMe). <code>--lazy-mode on</code> uses reclaimable cache instead of VRAM or pinned RAM.</p>
+            <p><strong>Long prompts:</strong> Qwen4 found the target in 251,456 tokens. Prefill took 246.9 s (1,018.4 tok/s). Decode fell from about 70 to 32.5 tok/s.</p>
+            <p><strong>First token over LAN:</strong> 4.65 s for 4,226 input tokens (4.60 s prefill) and 8.46 s for 8,846 (8.41 s prefill).</p>
+        </details>
 
-        <h3>OpenCode Go Models</h3>
-        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            Cloud route through the OpenCode Go subscription (<code>opencode.ai/inference/go/openai/v1</code>). Counts against the Go plan's usage allowance; usage counts double on weekdays 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC.
-        </p>
+        <h3>OpenCode Go (cloud)</h3>
+        <p class="footnote">Usage counts double against the Go quota on weekdays from 01:00–04:00 and 06:00–10:00 UTC.</p>
         <div class="model-list">
-            <div class="model-item"><strong id="m-dsflash">deepseek-v4.1-flash</strong><span>DeepSeek V4.1 Flash (2026-10-17) &bull; 1M context (1,000,000) &bull; 384K max output &bull; tools &bull; reasoning (<code>reasoning_effort</code> low/high/max) <span class="tag tag-vision">vision</span> <span class="tag" style="background:#1e3a8a;color:#93c5fd">opencode go</span></span><button class="copy-btn" onclick="copyModel('deepseek-v4.1-flash')">Copy</button></div>
-            <div class="model-item"><strong id="m-hy4flash">hy4-flash</strong><span>Tencent Hy4-flash &bull; OpenCode Go</span><button class="copy-btn" onclick="copyModel('hy4-flash')">Copy</button></div>
+            <div class="model-item"><strong id="m-dsflash">deepseek-v4.1-flash</strong><span>17 Oct 2026 • 1M context • 384K max output • tools • <code>reasoning_effort</code>: low/high/max <span class="tag tag-vision">vision</span></span><button class="copy-btn" onclick="copyModel('deepseek-v4.1-flash')">Copy</button></div>
+            <div class="model-item"><strong id="m-hy4flash">hy4-flash</strong><span>Tencent</span><button class="copy-btn" onclick="copyModel('hy4-flash')">Copy</button></div>
         </div>
 
-        <h3>DGX Spark Models</h3>
-        <p style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">
-            <a href="/uncaged/">Solve today's Python challenge</a> for a six-hour API key scoped to this model.
-        </p>
+        <h3>DGX Spark</h3>
+        <p class="footnote"><a href="/uncaged/" style="color:var(--accent)">Solve today’s Python puzzle</a> for a 6-hour key to this model.</p>
         <div class="model-list">
             <div class="model-item"><strong id="m-uncaged">DeepSeek V4.1 Flash Abliterated</strong><span>Community build &bull; text only &bull; 2 × NVIDIA DGX Spark</span><button class="copy-btn" onclick="copyModel('DeepSeek V4.1 Flash Abliterated')">Copy</button></div>
         </div>
@@ -270,58 +256,33 @@
         </div>
 
         <!-- Operational Documentation -->
-        <h3>Setup &amp; Usage</h3>
-        <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.5rem">
-            Export environment variables to configure Anthropic CLI or OpenAI-compatible tooling.
-            Authentication uses your LiteLLM API key.
-        </p>
+        <h3>Setup</h3>
+        <p class="footnote">Use your LiteLLM key with Claude Code or an OpenAI-compatible client.</p>
         <pre>export ANTHROPIC_BASE_URL="<span id="cli-url">https://offline.sg/models</span>"
 export ANTHROPIC_API_KEY="&lt;your-litellm-api-key&gt;"
 claude</pre>
         <pre>export OPENAI_BASE_URL="<span id="oai-url">https://offline.sg/models/v1</span>"
 export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         <div style="background:#0f172a;border:1px solid var(--border);border-radius:0.4rem;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.78rem;line-height:1.45">
-            <strong style="color:var(--accent);display:block;margin-bottom:0.25rem">Managed Switching &amp; Backend Architecture</strong>
-            <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Serialized Execution</strong> · Local chat requests on the XTX share one GPU. The active stream holds its place until completion or cancellation.
-            </p>
-            <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Idle Persistence:</strong> Once loaded, a model remains resident indefinitely (<code>idle_unload_s: 0</code>) to eliminate cold startup latency on subsequent prompts. Unloading occurs strictly on explicit model switches, controlled service stops, or failures.
-            </p>
-            <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Streaming Support</strong> · Server-sent events are available through <code>https://offline.sg/models/v1</code>, LAN and Tailscale.
-            </p>
-            <p style="color:var(--muted);margin-bottom:0.4rem">
-                • <strong>Startup model</strong> · The XTX loads <code>qwen3.8-flash-next</code> on Strata at startup. Selecting another local model switches the GPU to that model.
-            </p>
-            <p style="color:var(--muted)">
-                • <strong>Engram SSD Offload:</strong> Qwen4's 20.5B-parameter per-layer n-gram (engram) table (<code>per_layer_token_embd</code>, IQ4_NL, 11.5 GB) is kept on the NVMe SSD and read lazily (<code>--lazy-mode on</code>): only the rows a prompt hashes to are paged in, as reclaimable page cache, so the table uses no VRAM and no pinned system RAM.
-            </p>
+            <strong style="color:var(--accent);display:block;margin-bottom:0.25rem">Local chat</strong>
+            <p style="color:var(--muted);margin-bottom:0.4rem">The RX 7900 XTX handles one request at a time. The next waits until you finish or cancel.</p>
+            <p style="color:var(--muted);margin-bottom:0.4rem">It starts with <code>qwen3.8-flash-next</code> and keeps the current model loaded until you switch or the service stops (<code>idle_unload_s: 0</code>).</p>
+            <p style="color:var(--muted)">Streaming (SSE) works over <code>https://offline.sg/models/v1</code>, LAN and Tailscale.</p>
         </div>
     </div>
 
     <!-- Architecture Card -->
     <div class="card">
-        <h2>Architecture</h2>
-        <div class="arch"><strong>LiteLLM Proxy (port 8000)</strong>Auth via <code>master_key</code> • Anthropic + OpenAI endpoints • Routes to local and cloud backends</div>
-        <div class="arch"><strong>XTX model router (port 8082)</strong>Strata (8090) serves <code>qwen3.8-flash-next</code> IQ3_S. The other local chat models run on llama.cpp (8081).</div>
-        <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only (<code>bge-small-en-v1.5-f16</code>)</div>
-        <div class="arch"><strong>OpenCode Go (cloud)</strong>LiteLLM routes <code>deepseek-v4.1-flash</code> to <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
-        <div class="arch"><strong>2 × DGX Spark</strong>LiteLLM routes <code>DeepSeek V4.1 Flash Abliterated</code> to TensorFold running across two GB10 GPUs.</div>
+        <h2>Where models run</h2>
+        <div class="arch"><strong>LiteLLM proxy (port 8000)</strong>Anthropic and OpenAI endpoints • <code>master_key</code> authentication</div>
+        <div class="arch"><strong>XTX router (port 8082)</strong>Strata (8090) runs <code>qwen3.8-flash-next</code>. llama.cpp (8081) runs the other XTX chat models.</div>
+        <div class="arch"><strong>Ollama (port 11434)</strong>Embeddings only: <code>bge-small-en-v1.5-f16</code></div>
+        <div class="arch"><strong>OpenCode Go (cloud)</strong><code>deepseek-v4.1-flash</code> via <code>opencode.ai/inference/go/openai/v1</code> with the Go subscription key</div>
+        <div class="arch"><strong>2 × DGX Spark</strong><code>DeepSeek V4.1 Flash Abliterated</code> on two GB10 GPUs with TensorFold</div>
         <div class="arch"><strong>Whisper Server (port 8001)</strong>Faster-Whisper large-v3-turbo + medium</div>
     </div>
 
-    <!-- Observability Snapshot Card -->
-    <div class="card" style="padding:1rem 1.5rem">
-        <h2 style="font-size:1rem;margin-bottom:0.35rem">Observability Dashboard Snapshot</h2>
-        <p style="color:var(--muted);font-size:0.8rem">
-            View service health and history:
-            <a href="status.html" style="color:var(--accent);text-decoration:none;font-weight:600">Hourly Observability Snapshot</a>
-            <span style="color:#64748b;font-size:0.75rem">(refreshed at most hourly from local rig monitor)</span>
-        </p>
-    </div>
-
-    <footer>Updated via GitHub Pages • <a href="endpoints.json" style="color:var(--accent)">endpoints.json</a> • <a href="status.html" style="color:var(--accent)">status.html</a></footer>
+    <footer><a href="status.html" style="color:var(--accent)">Service status and history</a> (hourly snapshots) • <a href="endpoints.json" style="color:var(--accent)">endpoints.json</a></footer>
     <div id="toast" class="toast">Copied!</div>
 
     <script src="./test-chat.js"></script>
@@ -431,7 +392,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
       const apiKey = keyInput ? keyInput.value.trim() : '';
       if (!apiKey) {
         errorEl.style.display = 'block';
-        errorEl.textContent = 'Please enter your LiteLLM API Key (held in memory only).';
+        errorEl.textContent = 'Enter your LiteLLM API key.';
         return;
       }
       errorEl.style.display = 'none';
@@ -457,7 +418,7 @@ export OPENAI_API_KEY="&lt;your-litellm-api-key&gt;"</pre>
         }
         const ids = (data && Array.isArray(data.data) ? data.data.map(x => x.id).filter(id => !id.startsWith('claude-')) : []);
         statusEl.textContent = 'Connected (' + ids.length + ' models)';
-        outputEl.textContent = 'Available models (' + ids.length + '):\n' + ids.join('\n');
+        outputEl.textContent = ids.join('\n');
         const sel = document.getElementById('chat-model');
         if (sel && ids.length) {
           hasKeyCatalog = true;

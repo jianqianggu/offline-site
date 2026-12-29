@@ -14,7 +14,7 @@
     connect-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Charter quotes for Singapore bus operators | Offline Model Company</title>
-  <meta name="description" content="Try your charter rates and see a passenger request. A booking website under your name, with local AI integration for staff review.">
+  <meta name="description" content="Quote a Singapore bus charter at your own rates and see what passengers send you.">
   <link rel="canonical" href="https://offline.sg/operators/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
@@ -46,29 +46,29 @@
         </div>
         <nav aria-label="Page links">
           <a class="t-link" href="#terms">Pricing</a>
-          <a class="t-link" href="#walkthrough">Arrange a walkthrough</a>
+          <a class="t-link" href="#walkthrough">10-minute demo</a>
         </nav>
       </div>
 
       <div class="work">
         <section class="workflow" aria-labelledby="how">
           <div class="lead">
-            <h2 id="how">Quote a charter without chasing trip details.</h2>
-            <p>Give passengers a booking page under your own name. Your team gets one request to check before confirming.</p>
+            <h2 id="how">A booking page in your name</h2>
+            <p>Passengers see an estimate for a one-way, return, multi-stop or hourly trip.</p>
             <a class="t-link sample" href="/maps/?example=outing">Try a sample trip ↗</a>
           </div>
           <ol>
             <li>
-              <h3 class="p-sub">Collect the trip</h3>
-              <p>Passengers choose their stops, time and bus for a one-way, return, multi-stop or hourly trip. They can add flight and luggage details.</p>
+              <h3 class="p-sub">Set your fares</h3>
+              <p>Choose bus sizes, rates and surcharges. Quote special trips by hand.</p>
             </li>
             <li>
-              <h3 class="p-sub">Set your own rules</h3>
-              <p>Choose your vehicle sizes, rates, surcharges and how you receive requests. Keep special jobs for a manual quote.</p>
+              <h3 class="p-sub">Get requests by WhatsApp or email</h3>
+              <p>Each message lists stops, times, bus size and any flight or luggage details.</p>
             </li>
             <li>
-              <h3 class="p-sub">Check before replying</h3>
-              <p>After integration, a local model can draft a reply on your office machine. Staff check the roster, fare and pickup point before accepting a job.</p>
+              <h3 class="p-sub">Check the roster, fare and pickup</h3>
+              <p>Once connected, local AI drafts a reply for you to approve.</p>
             </li>
           </ol>
         </section>
@@ -95,31 +95,31 @@
           </div>
           <div class="estimate" aria-live="polite" aria-atomic="true">
             <div><span>One-way estimate</span><strong id="total">—</strong></div>
-            <p id="breakdown">Loading the demo fares…</p>
+            <p id="breakdown">Loading fares…</p>
           </div>
           <div class="result">
             <button class="primary" id="copy" type="button" disabled>Copy draft reply</button>
-            <p class="fine" id="feedback" role="status">Your rates stay in this tab. The passenger demo uses sample fares.</p>
+            <p class="fine" id="feedback" role="status">Your rates stay in this tab. The map uses sample fares.</p>
             <textarea id="fallback" aria-label="Draft for manual copying" hidden readonly></textarea>
             <noscript>Enable JavaScript to try the fare calculator.</noscript>
           </div>
         </form>
       </div>
 
-      <p class="scope"><strong class="p-head">Demo</strong> Estimates run in your browser. Maps and routing use the internet. The demo cannot access your schedule or dispatch a bus.</p>
+      <p class="scope"><strong class="p-head">Demo</strong> Your browser calculates fares. Maps and routes use the internet. No roster access or dispatch.</p>
 
       <div class="bottom">
         <section id="terms" aria-labelledby="plan">
-          <h2 class="p-head" id="plan">One rent-to-own plan</h2>
+          <h2 class="p-head" id="plan">Rent to own</h2>
           <p class="price-giant">S$1,000 <small>/ month</small></p>
-          <p>12 payments. S$12,000 total. You own the NVIDIA DGX Spark after the last payment. Ongoing support is optional.</p>
-          <p>We agree on the website licence, workflow and integration scope with you before you commit.</p>
+          <p>After 12 payments (S$12,000), you own the NVIDIA DGX Spark. Further support is optional.</p>
+          <p>We agree on the site licence, booking process and integrations before you sign.</p>
         </section>
         <section id="walkthrough" aria-labelledby="demo">
-          <h2 class="p-head" id="demo">10-minute walkthrough</h2>
-          <h3>Bring one past trip.</h3>
-          <p>Use a made-up example or remove passenger details. We’ll compare your usual quote with the demo.</p>
-          <p id="instructions">Reply to the person who shared this demo or use the contact on your flyer. Include two times that suit you.</p>
+          <h2 class="p-head" id="demo">10-minute demo</h2>
+          <h3>Compare a past quote</h3>
+          <p>Bring a sample trip without passenger details.</p>
+          <p id="instructions">Send two times that suit you to the person who shared this demo or the contact on your flyer.</p>
           <div class="actions">
             <button type="button" class="primary" id="request">Copy demo request</button>
             <a class="t-link" id="share" hidden target="_blank" rel="noopener noreferrer">Choose WhatsApp chat ↗</a>
@@ -138,6 +138,6 @@
       <a class="t-link" href="/maps/">Open the map ↗</a>
     </footer>
   </div>
-  <script type="module" src="./operators.js?v=distance-1"></script>
+  <script type="module" src="./operators.js?v=copy-1"></script>
 </body>
 </html>

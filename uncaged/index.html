@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'">
   <title>Uncaged · DeepSeek V4.1 Flash Abliterated · offline.sg</title>
-  <meta name="description" content="Solve today's Python challenge for six hours of API access to DeepSeek V4.1 Flash Abliterated on two GB10 GPUs.">
+  <meta name="description" content="Solve today’s Python puzzle for a 6-hour API key to DeepSeek V4.1 Flash Abliterated.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="./uncaged.css?v=4">
@@ -35,7 +35,7 @@
         </div>
       </section>
       <section id="challenge">
-        <p class="lead">Solve today’s Python problem to unlock <b>6 hours of API access.</b></p>
+        <p class="lead">Solve today’s Python puzzle for a <b>6-hour API key</b>.</p>
         <div class="work">
           <div class="problem">
             <div class="eyebrow"><span class="p-ok">EASY</span><span id="day">Daily challenge</span></div>
@@ -45,11 +45,11 @@
             <div id="examples"></div>
             <details class="helpers">
               <summary>Input helpers</summary>
-              <p>Return your answer from <code>solve</code>. Each test passes a fresh object. No parsing or printing required.</p>
-              <p><code>to_queue(x)</code> makes a deque. Use <code>popleft()</code> and <code>append(v)</code>.</p>
-              <p><code>to_tree(x)</code> builds a binary tree from a list or queue in level order. Use <code>node.val</code>, <code>node.left</code> and <code>node.right</code>.</p>
-              <p><code>to_list(x)</code> converts a queue or tree to a list. Missing children use <code>None</code>.</p>
-              <p>Already imported: <code>deque</code>, <code>Counter</code>, <code>defaultdict</code> and <code>TreeNode</code>.</p>
+              <p>Each test calls <code>solve</code> with fresh input. Return the answer instead of printing it.</p>
+              <p><code>to_queue(x)</code> returns a deque with <code>popleft()</code> and <code>append(v)</code>.</p>
+              <p><code>to_tree(x)</code> builds a tree from a level-order list or queue. Nodes have <code>val</code>, <code>left</code> and <code>right</code>.</p>
+              <p><code>to_list(x)</code> lists queue or tree values, with <code>None</code> for missing children.</p>
+              <p>Provided: <code>deque</code>, <code>Counter</code>, <code>defaultdict</code> and <code>TreeNode</code>.</p>
             </details>
           </div>
           <div>
@@ -74,15 +74,15 @@
           </div>
         </div>
         <div class="availability"><div><span id="capacity" role="status">Checking availability…</span> · <button id="refresh" disabled>Refresh</button></div>
-          <details><summary>How access works</summary>
-            <p>Solve the problem to get an API key for six hours.</p>
+          <details><summary>API limits</summary>
+            <p>This model only · 1 request at a time · 6 requests/min · 12,000 tokens/min</p>
           </details>
         </div>
       </section>
       <section id="access" hidden>
         <div class="eyebrow"><span class="p-ok">[ PASS ]</span><span id="expiry"></span></div>
-        <h2>Your API is ready</h2>
-        <p class="fine">Download the key as a .txt file and give it, the Base URL and Model ID to your agent. Keep the key private.</p>
+        <h2>API settings</h2>
+        <p class="fine">Use these three values in your agent. Keep the key private.</p>
         <div class="setting token-setting">
           <label for="token">API token</label>
           <input id="token" readonly autocomplete="off" spellcheck="false" aria-describedby="token-hint" title="Double-click to copy the full token">
@@ -90,7 +90,7 @@
           <button data-copy="token" aria-label="Copy API token">Copy</button>
           <button id="download-key" type="button">Download .txt</button>
         </div>
-        <p id="token-hint">Double-click the masked token to copy it.</p>
+        <p id="token-hint">Double-click to copy the full token.</p>
         <p id="copied" role="status" aria-live="polite"></p>
         <div class="setting"><label for="url">Base URL</label><input id="url" readonly value="https://offline.sg/models/v1"><button data-copy="url">Copy</button></div>
         <div class="setting"><label for="model">Model ID</label><input id="model" readonly><button data-copy="model">Copy</button></div>

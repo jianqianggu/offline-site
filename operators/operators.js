@@ -5,7 +5,7 @@ const el = id => document.getElementById(id);
 const form = el("rates");
 const fields = form.elements;
 const note = el("feedback").textContent;
-const request = "Hi, I saw the charter quote demo at offline.sg/operators/. Could we arrange 10 minutes to try a past trip against our own rates? My preferred times are:";
+const request = "Hi, can we try our rates in a 10-minute demo of offline.sg/operators/? I’m free at:";
 const share = el("share");
 share.href = "https://wa.me/?text=" + encodeURIComponent(request);
 share.hidden = false;
@@ -28,7 +28,7 @@ async function copy(text, status, manual, success) {
   }
 }
 el("request").onclick = () => copy(request, el("status"), el("manual"),
-  "Copied. Paste it into your reply and add two times. Nothing has been sent.");
+  "Copied. Add two times before sending.");
 
 let draft;
 const defaults = CONFIG.fleet.find(v => v.seats === 23) || CONFIG.fleet[0];
@@ -76,9 +76,9 @@ function update(loadRates) {
     distanceKm + " km × S$" + vehicle.perKm.toFixed(2),
     fare.pickupTiming.shortLabel + (fare.pickupTiming.surcharge ? "  +S$" + fare.pickupTiming.surcharge : ""),
   ].join("\n");
-  draft = "Thanks for your enquiry. Our one-way estimate for a " + bus.seats +
-    "-seater at " + pickupTime + " SGT is " + price + " for " + distanceKm +
-    " km. Please request your trip by the day before pickup (Singapore time). Confirm your date, stops, passenger count and luggage so we can check availability and finalise the fare. No bus has been reserved.";
+  draft = `We estimate ${price} one way for a ${bus.seats}-seater (${distanceKm} km, ${pickupTime} SGT).\n` +
+    "Please send the date, stops, passenger count and luggage details by the day before pickup (SGT).\n" +
+    "We’ll confirm the fare and availability. No bus is reserved yet.";
   el("copy").disabled = false;
 }
 
@@ -89,5 +89,5 @@ form.addEventListener("reset", () => {
   // Read the restored controls after the browser's reset default action.
   setTimeout(() => update(true), 0);
 });
-el("copy").onclick = () => copy(draft, el("feedback"), el("fallback"), "Draft copied. Check your trip and fare before sending.");
+el("copy").onclick = () => copy(draft, el("feedback"), el("fallback"), "Copied. Check the trip and fare before sending.");
 update(true);
