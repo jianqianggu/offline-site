@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-SG" data-theme="black">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procurement | Offline Model Company</title>
+  <meta name="description" content="Prepare a purchase request, compare delivered prices and record approval decisions in your browser. For Singapore SMEs.">
+  <link rel="canonical" href="https://procure.offline.sg/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/operators.css">
+  <link rel="stylesheet" href="/procure.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <span class="r-dir">/</span><span class="r-file">procure/</span></div>
+      <div class="mode-group" role="group" aria-label="Display theme">
+        <button class="mode-btn active" type="button" data-set-theme="black" aria-pressed="true">black</button>
+        <button class="mode-btn" type="button" data-set-theme="blue" aria-pressed="false">blue</button>
+        <button class="mode-btn" type="button" data-set-theme="ubuntu" aria-pressed="false">ubuntu</button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 10 18 2l15 8v16l-15 8-15-8zM3 10l15 8 15-8M18 18v16M10.5 6l15 8v6M8 21l5 2.7"/>
+            </svg>
+            Procurement
+          </h1>
+          <p class="subtitle">Purchase requests for Singapore SMEs</p>
+        </div>
+        <nav aria-label="Procurement">
+          <a class="t-link" href="#new" aria-current="page">New request</a>
+          <a class="t-link" href="#requests">Requests <span id="request-count">0</span></a>
+          <a class="t-link" href="#approvals">Approvals <span id="approval-count">0</span></a>
+          <a class="t-link" href="#policy">Policy</a>
+        </nav>
+      </div>
+      <noscript>Enable JavaScript to prepare purchase requests in your browser.</noscript>
+      <p id="storage-warning" class="p-orange" role="alert" hidden></p>
+      <p id="notice" role="status"></p>
+
+      <section id="new" class="workspace" aria-label="New request">
+        <form id="intake" class="panel" autocomplete="off">
+          <div class="bar"><h2>New request</h2><button type="reset" class="t-link">Reset</button></div>
+          <div class="inputs fields">
+            <label class="wide">Part or product<input name="part" required maxlength="120" placeholder="Part name or model number"></label>
+            <label class="wide">Required specifications<textarea name="specs" required rows="3" maxlength="1200" placeholder="Dimensions, compatibility, material or other must-haves"></textarea></label>
+            <label>Quantity<input type="number" name="quantity" value="1" min="1" max="9999" required inputmode="numeric"></label>
+            <label>Spending limit (S$)<input type="number" name="limit" min="0.01" max="999999.99" step="0.01" required inputmode="decimal" placeholder="Full cost"></label>
+            <label class="wide">Requested by<input name="requester" maxlength="80" required placeholder="Name or team"></label>
+          </div>
+          <div class="result">
+            <button type="submit" class="primary">Prepare request →</button>
+            <p class="fine">Saved in this browser. No live search or purchase.</p>
+          </div>
+        </form>
+        <aside class="guide" aria-label="Request preview">
+          <div class="section-title"><h2 id="budget-label">Company limit per request</h2><a class="t-link" href="#policy">Edit policy</a></div>
+          <p class="price-giant" id="budget"></p>
+          <p class="p-dim" id="breakdown-text" aria-live="polite"></p>
+          <div class="rule"></div>
+          <h2 class="p-head">Retailer app check</h2>
+          <ol class="steps">
+            <li><h3 class="p-sub">Prepare the brief</h3><p>Specify the exact part, quantity and total budget for one purchase.</p></li>
+            <li><h3 class="p-sub">Compare delivered prices</h3><p>Use fresh quotes for this request, including GST and delivery to Singapore.</p></li>
+            <li><h3 class="p-sub">Review the recommendation</h3><p>Compare the top three matches. Copy exceptions to share with your approver.</p></li>
+          </ol>
+          <p class="connection"><strong class="p-warn">[ Preview ]</strong> The mobile agent isn’t connected. Add retailer app quotes manually for now.</p>
+        </aside>
+      </section>
+
+      <section id="list" class="page" aria-labelledby="list-heading" hidden>
+        <div class="section-title"><h2 id="list-heading"></h2><button id="export" class="t-link" type="button">Export records ↓</button></div>
+        <p id="list-info" class="fine"></p>
+        <div id="rows"></div>
+        <a class="t-link" href="#new">+ New request</a>
+      </section>
+
+      <section id="policy" class="workspace" aria-label="Company policy" hidden>
+        <form id="settings" class="panel" autocomplete="off">
+          <div class="bar"><h2>Company policy</h2></div>
+          <div class="inputs fields">
+            <label class="wide">Limit per purchase (S$)<input type="number" name="cap" min="0.01" max="999999.99" step="0.01" required inputmode="decimal"></label>
+            <label class="wide">Require approval above (S$)<input type="number" name="threshold" min="0" max="999999.99" step="0.01" required inputmode="decimal"></label>
+            <label class="wide">Approver name or role<input name="approver" required maxlength="80"></label>
+          </div>
+          <div class="result"><button class="primary" type="submit">Save policy</button></div>
+        </form>
+        <aside class="guide">
+          <h2 class="p-head">Approval rules</h2>
+          <p>Use the full price for the requested quantity, including GST and delivery. Set the approval threshold to zero to review every quote.</p>
+          <p>When the best quote exceeds the threshold, the company limit or the requester’s budget, the request appears in Approvals. Other recommendations stay in draft.</p>
+          <p>Changes apply to new requests in this browser. Existing records keep their original policy.</p>
+          <p class="connection">This preview records decisions locally. It does not verify identities, notify anyone or authorise a payment.</p>
+        </aside>
+      </section>
+
+      <section id="record" class="page" aria-label="Request details" hidden>
+        <div class="section-title"><a href="#requests" class="t-link">← Requests</a><span class="p-muted" id="record-id"></span></div>
+        <div class="workspace">
+          <div class="brief">
+            <h2 id="part"></h2>
+            <p id="specs" class="p-dim"></p>
+            <dl id="summary"></dl>
+            <div class="actions">
+              <button class="t-link" id="copy-brief" type="button">Copy search brief</button>
+              <button class="t-link" id="repeat" type="button">New request from this</button>
+            </div>
+            <div class="rule"></div>
+            <h2 class="p-head">Ranked quotes <span class="p-muted" id="quote-count"></span></h2>
+            <p class="fine" id="quote-info"></p>
+            <div id="shortlist"></div>
+            <details id="others" hidden><summary>Other quotes</summary><div id="remaining"></div></details>
+          </div>
+          <div class="review">
+            <section class="recommendation">
+              <h2 id="stage"></h2>
+              <p id="estimate" class="price-giant" hidden></p>
+              <p id="advice"></p>
+              <p id="exceptions" class="p-orange" hidden></p>
+              <p id="decision" class="p-dim" hidden></p>
+              <button class="t-link" id="copy-review" type="button" hidden>Copy approval request</button>
+            </section>
+            <details id="quote-editor" class="panel">
+              <summary>Add a retailer quote</summary>
+              <form id="quote" autocomplete="off">
+                <div class="inputs fields">
+                  <label class="wide">Retailer / shopping app<input name="seller" required maxlength="100" placeholder="Shop and app name"></label>
+                  <label>Unit price (S$)<input type="number" name="unit" min="0.01" max="999999.99" step="0.01" required inputmode="decimal"></label>
+                  <label>Delivery (S$)<input type="number" name="shipping" min="0" max="999999.99" step="0.01" required inputmode="decimal" placeholder="0 if free"></label>
+                  <label class="wide">Listing link <span class="p-muted">(optional)</span><input type="url" name="url" maxlength="1500" placeholder="https://"></label>
+                  <label class="wide check"><input type="checkbox" required name="confirmed">I checked the specs, stock for this quantity and GST-inclusive prices.</label>
+                </div>
+                <div class="result"><button class="primary" type="submit">Add quote</button></div>
+              </form>
+            </details>
+            <details id="decision-editor" class="panel" hidden>
+              <summary>Record a decision</summary>
+              <form id="review-form" autocomplete="off">
+                <div class="inputs fields">
+                  <label class="wide">Reviewed by<input name="reviewer" required maxlength="80"></label>
+                  <label class="wide">Decision notes<textarea name="notes" rows="2" maxlength="600" placeholder="Reason or approval reference"></textarea></label>
+                </div>
+                <div class="result">
+                  <div class="choices"><button class="primary" value="Approved" type="submit">Approve</button><button class="secondary" value="Declined" type="submit">Decline</button></div>
+                  <p class="fine">Records the decision for the top quote and locks this shortlist. No order or payment.</p>
+                </div>
+              </form>
+            </details>
+          </div>
+        </div>
+        <div class="record-end"><span class="fine" id="saved-date"></span><button type="button" id="delete" class="t-link">Delete local record</button></div>
+      </section>
+    </main>
+    <footer class="ranger-status">
+      <div class="st-left"><a class="st-ok" href="https://offline.sg/">offline.sg</a><span>Offline Model Company · Singapore</span></div>
+      <span class="st-accent" id="storage-status">Local preview · SGD</span>
+    </footer>
+  </div>
+</body>
+</html>

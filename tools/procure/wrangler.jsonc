@@ -1,0 +1,9 @@
+{
+  "name": "offline-procure",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "procure.offline.sg", "custom_domain": true }],
+  "build": { "command": "node ../copy-theme.mjs public && cp ../../operators/operators.css public/operators.css" },
+  "assets": { "directory": "./public" }
+}

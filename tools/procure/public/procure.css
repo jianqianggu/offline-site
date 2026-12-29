@@ -1,0 +1,76 @@
+main { width: min(1100px, 92%); padding-block: clamp(26px, 5vh, 54px); }
+nav { gap: 8px 22px; }
+nav a { padding-block: 6px; }
+nav a[aria-current] { color: var(--ink); text-decoration: none; }
+nav span { color: var(--amber); }
+nav a:is(:hover, :focus-visible) span { color: inherit; }
+.workspace { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: var(--gutter); align-items: start; margin-top: 32px; }
+.page { margin-top: 26px; }
+.page, .guide, .panel { overflow-wrap: anywhere; }
+.panel { border: 1px solid var(--muted); }
+.panel:focus-within { border-color: var(--amber); }
+.bar { min-height: 46px; }
+.wide { grid-column: 1/-1; }
+.fields textarea { resize: vertical; min-height: 0; }
+.fields ::placeholder { color: var(--muted); opacity: 1; }
+.fields input, .fields textarea { min-width: 0; border-color: color-mix(in srgb, var(--muted) 75%, var(--bg)); }
+.fields input:focus, .fields textarea:focus { outline: 1px solid var(--amber); outline-offset: 0; border-color: var(--amber); }
+.primary { width: 100%; }
+.check { display: flex; gap: 10px; align-items: start; cursor: pointer; }
+.check input { width: 19px; height: 19px; min-height: 0; flex-shrink: 0; margin: 3px 0; accent-color: var(--green); }
+.section-title, .record-end, .quote-line { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.guide h2, .brief .p-head, .recommendation h2, summary { font-size: 19px; }
+.guide h2 { color: var(--amber); }
+.guide > p:not(.price-giant), .recommendation > p:not(.price-giant), .recommendation button { margin-top: 12px; }
+.price-giant { margin-block: 12px 0; font-size: clamp(36px, 4.4vw, 52px); }
+.rule, .record-end, .connection { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 22px; }
+.steps { margin: 18px 0 22px; }
+.steps li + li { margin-top: 15px; }
+.steps li::marker { color: var(--violet); }
+.steps p { margin-top: 3px; }
+.connection { color: var(--muted); font-size: 15.5px; }
+#storage-warning, #notice:not(:empty) { margin-top: 16px; }
+#notice { color: var(--green); }
+#rows { margin-block: 22px; border-bottom: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 26px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--rule); }
+.row small { grid-column: 1/-1; color: var(--muted); font-size: 15px; }
+.row:hover .t-link, .row:focus-visible .t-link { background: var(--hl-bg); color: var(--hl-ink); }
+.row .t-link { justify-self: start; }
+#specs, #decision, #exceptions { white-space: pre-wrap; margin-top: 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 22px; margin-block: 20px; }
+dt { color: var(--muted); }
+dd { margin: 0; color: var(--ink); }
+.review > * + *, #others { margin-top: 22px; }
+summary { color: var(--amber); cursor: pointer; font-weight: bold; padding: 12px var(--inset); }
+details[open] > summary { border-bottom: 1px solid var(--rule); }
+#others summary { padding-inline: 0; font-size: 16px; }
+.quote { padding-block: 14px; border-bottom: 1px solid var(--rule); }
+.quote .fine { margin-top: 5px; }
+.quote-line strong { color: var(--cyan); }
+.quote-line .p-ok { flex-shrink: 0; }
+.choices { display: flex; gap: 12px; }
+.secondary { border: 1px solid var(--orange); color: var(--orange); padding-inline: 20px; }
+.secondary:hover { background: var(--orange); color: var(--bg); }
+#delete { color: var(--orange); font-size: 15px; }
+#delete:hover { color: var(--hl-ink); }
+[hidden] { display: none; }
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .intro { gap: 12px; }
+  .guide { border-top: 1px solid var(--rule); padding-top: 20px; }
+  .page, .workspace { margin-top: 20px; }
+  nav { width: 100%; justify-content: space-between; gap: 4px 14px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; }
+  .row strong { grid-column: 1/-1; }
+}
+@media (max-width: 540px) {
+  nav { font-size: 15px; gap: 4px 8px; }
+  .intro { padding-bottom: 10px; }
+  .fields textarea { font-size: 16px; }
+  .t-link { touch-action: manipulation; }
+  .record-end { padding-top: 12px; }
+  dl { gap: 6px 12px; }
+}
+@media (max-width: 385px) {
+  nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+}

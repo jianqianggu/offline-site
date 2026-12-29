@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+public/styles.css
+public/operators.css
+public/theme.js
+public/fonts/
+public/favicon.svg
