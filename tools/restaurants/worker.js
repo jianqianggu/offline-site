@@ -3,8 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 const retention = 30 * 24 * 60 * 60 * 1000;
 const cutoff = () => new Date(Date.now() - retention).toISOString();
 
-// Staff read requests and edit only `reply` in Cloudflare Data Studio.
-// The public API cannot list submissions, retrieve contact details or post replies.
+// The email capability is independent of the customer's follow-up link.
 export class RestaurantRequests extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -14,20 +13,50 @@ export class RestaurantRequests extends DurableObject {
       restaurant TEXT NOT NULL, tracking TEXT NOT NULL, reply TEXT
     )`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_received ON requests(received)');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS reviews (
+      request_id TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+      token TEXT UNIQUE NOT NULL, checkout TEXT, next_alert INTEGER,
+      attempts INTEGER NOT NULL DEFAULT 0, mail_status TEXT
+    )`);
+    this.sql.exec('CREATE INDEX IF NOT EXISTS by_alert ON reviews(next_alert) WHERE next_alert IS NOT NULL');
   }
 
   async submit(contact, restaurant, tracking) {
     const id = crypto.randomUUID();
     const now = Date.now();
     const received = new Date(now).toISOString();
-    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(now + retention);
-    this.sql.exec('INSERT INTO requests (id, received, contact, restaurant, tracking) VALUES (?, ?, ?, ?, ?)',
-      id, received, contact, restaurant, tracking);
+    // Queue the alert with the request so a mail failure never loses a submission.
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('INSERT INTO requests (id, received, contact, restaurant, tracking) VALUES (?, ?, ?, ?, ?)',
+        id, received, contact, restaurant, tracking);
+      this.sql.exec('INSERT INTO reviews (request_id, token, next_alert) VALUES (?, ?, ?)',
+        id, crypto.randomUUID(), now);
+    });
+    await this.ctx.storage.setAlarm(now);
     return { id, received };
   }
 
   followUp(id) {
-    return this.sql.exec('SELECT received, reply FROM requests WHERE id = ? AND received > ?', id, cutoff()).toArray()[0];
+    const row = this.sql.exec(`SELECT received, reply, checkout FROM requests
+      LEFT JOIN reviews ON request_id = id WHERE id = ? AND received > ?`, id, cutoff()).toArray()[0];
+    if (row && !(row.reply && validCheckout(row.checkout))) delete row.checkout;
+    return row;
+  }
+
+  review(token) {
+    return this.sql.exec(`SELECT id, received, contact, restaurant, tracking, reply, checkout
+      FROM requests JOIN reviews ON request_id = id WHERE token = ? AND received > ?`,
+      token, cutoff()).toArray()[0];
+  }
+
+  publish(token, reply, checkout) {
+    return this.ctx.storage.transactionSync(() => {
+      const changed = this.sql.exec(`UPDATE requests SET reply = ? WHERE received > ?
+        AND id = (SELECT request_id FROM reviews WHERE token = ?)`, reply, cutoff(), token);
+      if (!changed.rowsWritten) return false;
+      this.sql.exec('UPDATE reviews SET checkout = ?, next_alert = NULL WHERE token = ?', checkout, token);
+      return true;
+    });
   }
 
   remove(id) {
@@ -36,8 +65,46 @@ export class RestaurantRequests extends DurableObject {
 
   async alarm() {
     this.sql.exec('DELETE FROM requests WHERE received <= ?', cutoff());
+    const alert = this.sql.exec(`SELECT token, received, attempts FROM reviews
+      JOIN requests ON request_id = id WHERE next_alert <= ? ORDER BY next_alert LIMIT 1`,
+      Date.now()).toArray()[0];
+    if (alert) await this.notify(alert);
+
     const { oldest } = this.sql.exec('SELECT MIN(received) AS oldest FROM requests').one();
-    if (oldest) await this.ctx.storage.setAlarm(Date.parse(oldest) + retention);
+    const { next } = this.sql.exec('SELECT MIN(next_alert) AS next FROM reviews WHERE next_alert IS NOT NULL').one();
+    if (oldest) await this.ctx.storage.setAlarm(Math.min(next ?? Infinity, Date.parse(oldest) + retention));
+  }
+
+  async notify({ token, received, attempts }) {
+    const deadline = new Date(Date.parse(received) + 86400000).toLocaleString('en-SG', {
+      timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'
+    });
+    let status = 'accepted';
+    let next = null;
+    try {
+      // No visitor-supplied text or contact details go into the email.
+      await this.env.EMAIL.send({
+        from: 'offline-restaurants@offline-sg.workers.dev',
+        to: this.env.OWNER_EMAIL,
+        subject: `Restaurant price check · reply by ${deadline} SGT`,
+        text: `A restaurant requested a price check. Reply by ${deadline} SGT.
+
+Review and reply:
+https://restaurants.offline.sg/review/#${token}
+
+Keep this link private. It expires after 30 days.`
+      });
+    } catch (error) {
+      status = error.code || 'send_failed';
+      const minutes = [1, 5, 15, 60, 180, 360][attempts];
+      if (minutes && ['E_RATE_LIMIT_EXCEEDED', 'E_EMAIL_SENDING_NOT_READY', 'E_INTERNAL_SERVER_ERROR',
+        'E_DELIVERY_FAILED', 'E_RECIPIENT_NOT_ALLOWED', 'E_RECIPIENT_PLAN_RESTRICTED'].includes(status)) {
+        next = Date.now() + minutes * 60000;
+      }
+    }
+    console.log('Restaurant alert:', status);
+    this.sql.exec(`UPDATE reviews SET next_alert = ?, attempts = attempts + 1, mail_status = ?
+      WHERE token = ? AND next_alert IS NOT NULL`, next, status, token);
   }
 }
 
@@ -52,7 +119,11 @@ function validContact(contact) {
   return url.hostname.includes('.') && !url.username && !url.password;
 }
 
-async function submit(request, env) {
+function validCheckout(url) {
+  return typeof url === 'string' && /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(url);
+}
+
+async function readForm(request) {
   if (request.headers.get('Origin') !== new URL(request.url).origin ||
       request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
     return json({ error: 'Please submit the form on this site.' }, 403);
@@ -60,7 +131,13 @@ async function submit(request, env) {
   const length = Number(request.headers.get('Content-Length'));
   if (!length || length > 14000) return json({ error: 'Check the length of your request.' }, 413);
   const body = await request.json().catch(() => null);
-  const field = key => typeof body?.[key] === 'string' ? body[key].trim() : '';
+  if (!body) return json({ error: 'Invalid request.' }, 400);
+  return key => typeof body[key] === 'string' ? body[key].trim() : '';
+}
+
+async function submit(request, env) {
+  const field = await readForm(request);
+  if (field instanceof Response) return field;
   const contact = field('contact');
   const restaurant = field('restaurant');
   const tracking = field('tracking');
@@ -81,11 +158,28 @@ async function submit(request, env) {
 export default {
   async fetch(request, env) {
     const notFound = () => json({ error: 'Request not found.' }, 404);
-    if (new URL(request.url).pathname !== '/api/request') return notFound();
-    if (request.method === 'POST') return submit(request, env);
+    const { pathname } = new URL(request.url);
+    if (pathname !== '/api/request' && pathname !== '/api/review') return notFound();
+    if (pathname === '/api/request' && request.method === 'POST') return submit(request, env);
     const id = /^Bearer ([0-9a-f-]{36})$/.exec(request.headers.get('Authorization'))?.[1];
     if (!id) return notFound();
     const inbox = env.INBOX.getByName('inbox');
+    if (pathname === '/api/review') {
+      if (request.method === 'GET') {
+        const review = await inbox.review(id);
+        return review ? json(review) : notFound();
+      }
+      if (request.method !== 'PUT') return json({ error: 'Method not allowed.' }, 405);
+      const field = await readForm(request);
+      if (field instanceof Response) return field;
+      const reply = field('reply');
+      const checkout = field('checkout');
+      if (!reply || reply.length > 2000) return json({ error: 'Enter a reply of up to 2,000 characters.' }, 400);
+      if (checkout && !validCheckout(checkout)) {
+        return json({ error: 'Use a live https://buy.stripe.com/ link without extra parameters.' }, 400);
+      }
+      return await inbox.publish(id, reply, checkout || null) ? json({ published: true }) : notFound();
+    }
     if (request.method === 'DELETE') {
       await inbox.remove(id);
       return new Response(null, { status: 204 });

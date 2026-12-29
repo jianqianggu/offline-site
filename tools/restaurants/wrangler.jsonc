@@ -1,6 +1,7 @@
 {
   "name": "offline-restaurants",
   "main": "worker.js",
+  "send_email": [{ "name": "EMAIL" }],
   "durable_objects": {
     "bindings": [{ "name": "INBOX", "class_name": "RestaurantRequests" }]
   },

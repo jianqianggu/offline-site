@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-SG" data-theme="black">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Review a restaurant request | offline.sg</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/restaurants.css">
+  <link rel="stylesheet" href="/request/request.css">
+  <script type="module" src="/review/review.js"></script>
+</head>
+<body>
+  <div class="term-shell">
+    <header class="term-top">
+      <div class="ranger-path"><a class="r-host" href="https://offline.sg/">offline.sg</a> <a class="r-dir" href="/">/restaurants/</a><span class="r-file">review</span></div>
+      <div class="mode-group" role="group" aria-label="Display theme">
+        <button type="button" class="mode-btn active" data-set-theme="black">black</button>
+        <button type="button" class="mode-btn" data-set-theme="blue">blue</button>
+        <button type="button" class="mode-btn" data-set-theme="ubuntu">ubuntu</button>
+      </div>
+    </header>
+    <main class="review">
+      <div>
+        <p class="eyebrow">Private · Do not forward</p>
+        <h1>Price check</h1>
+        <div id="details" hidden>
+          <p class="p-head" id="deadline"></p>
+          <h2>Restaurant</h2><p id="restaurant"></p>
+          <h2>What to track</h2><p id="tracking"></p>
+          <h2>Contact</h2><p id="contact"></p>
+          <a id="customer" class="t-link back" rel="noopener noreferrer" target="_blank">Customer follow-up page ↗</a>
+        </div>
+      </div>
+      <div>
+        <form id="review" method="post" hidden>
+          <label>Your reply<textarea name="reply" required maxlength="2000" rows="7"></textarea></label>
+          <label>Stripe Payment Link (optional)<input type="url" name="checkout" maxlength="250" placeholder="https://buy.stripe.com/…" autocomplete="off"></label>
+          <p class="note">Use only a verified S$99/month subscription link.</p>
+          <button class="primary" id="send" type="submit">Publish reply</button>
+          <p class="note">Updates the customer’s follow-up page. No email is sent to them.</p>
+        </form>
+        <p role="status" id="status">Open the private link in your alert email.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

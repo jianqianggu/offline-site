@@ -17,6 +17,11 @@ textarea { resize: vertical; }
 #status:not(:empty) { margin-top: 14px; color: var(--amber); }
 #reply-title { font-size: 23px; color: var(--green); }
 #reply { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 26px; }
+#subscription { margin-bottom: 24px; }
+.review h2 { color: var(--cyan); font-size: 18px; margin-top: 20px; }
+.review p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.review #contact { user-select: all; }
+.review .note { margin-top: 8px; }
 .back { display: inline-block; margin-top: 24px; }
 @media (max-width: 850px) {
   main { width: min(91%, 600px); grid-template-columns: minmax(0, 1fr); gap: 24px; }

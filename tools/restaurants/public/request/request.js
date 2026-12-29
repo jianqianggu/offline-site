@@ -12,7 +12,7 @@ function headers() {
   return { Authorization: `Bearer ${location.hash.slice(1)}` };
 }
 
-function receipt({ received, reply }) {
+function receipt({ received, reply, checkout }) {
   const submitted = Date.parse(received);
   const due = submitted + day;
   form.hidden = true;
@@ -24,6 +24,10 @@ function receipt({ received, reply }) {
   el('reply').textContent = reply || (Date.now() < due
     ? `Check this link for our reply by ${date.format(due)} SGT.`
     : 'We missed the 24-hour deadline. Please check back later.');
+  if (checkout) {
+    el('checkout').href = checkout;
+    el('subscription').hidden = false;
+  }
   el('link').value = location.href;
   el('follow').hidden = false;
   status.textContent = '';
