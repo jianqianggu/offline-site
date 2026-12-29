@@ -12,10 +12,14 @@ nav a:is(:hover, :focus-visible) span { color: inherit; }
 .bar { min-height: 46px; }
 .wide { grid-column: 1/-1; }
 .fields textarea { resize: vertical; min-height: 0; }
-.examples { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; color: var(--muted); font-size: 15px; margin-top: 4px; }
-.examples button { min-height: 32px; }
-#extra summary { padding: 0; font-size: inherit; border: 0; color: var(--blue); }
-#extra summary span { font-weight: 400; }
+.request-page { max-width: 640px; }
+.request-page .intro { padding-bottom: 0; border: 0; }
+.request-page nav { display: none; }
+#intake { margin-top: 24px; }
+#intake textarea { margin: 0; padding: 14px; }
+#extra summary { padding: 4px 0; font-size: inherit; border: 0; color: var(--blue); }
+#extra .fields { margin-top: 12px; }
+#intake .primary { margin-top: 18px; }
 #part { white-space: pre-line; }
 .fields ::placeholder { color: var(--muted); opacity: 1; }
 .fields input, .fields textarea { min-width: 0; border-color: color-mix(in srgb, var(--muted) 75%, var(--bg)); }
@@ -29,10 +33,6 @@ nav a:is(:hover, :focus-visible) span { color: inherit; }
 .guide > p:not(.price-giant), .recommendation > p:not(.price-giant), .recommendation button { margin-top: 12px; }
 .price-giant { margin-block: 12px 0; font-size: clamp(36px, 4.4vw, 52px); }
 .rule, .record-end, .connection { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 22px; }
-.steps { margin: 18px 0 22px; }
-.steps li + li { margin-top: 15px; }
-.steps li::marker { color: var(--violet); }
-.steps p { margin-top: 3px; }
 .connection { color: var(--muted); font-size: 15.5px; }
 #storage-warning, #notice:not(:empty) { margin-top: 16px; }
 #notice { color: var(--green); }
@@ -75,8 +75,6 @@ details[open] > summary { border-bottom: 1px solid var(--rule); }
   nav { font-size: 15px; gap: 4px 8px; }
   .intro { padding-bottom: 10px; }
   .fields textarea { font-size: 16px; }
-  .examples { display: grid; grid-template-columns: max-content max-content 1fr; justify-items: start; }
-  .examples span { grid-row: span 2; align-self: start; line-height: 32px; }
   .t-link { touch-action: manipulation; }
   .record-end { padding-top: 12px; }
   dl { gap: 6px 12px; }

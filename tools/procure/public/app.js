@@ -1,4 +1,4 @@
-import { initialPolicy, money, total, reference, searchBrief, addQuote, assess, requestText, approvalText } from './purchasing.js';
+import { initialPolicy, money, total, reference, searchBrief, addQuote, assess, itemList, requestText, approvalText } from './purchasing.js';
 
 const byId = id => document.getElementById(id);
 const intake = byId('intake');
@@ -57,20 +57,6 @@ window.addEventListener('storage', event => {
   notify('Updated in another tab. Check the latest details.');
 });
 
-function budgetPreview() {
-  const { cap, threshold, approver } = workspace.policy;
-  const { quantity, limit } = intake.elements;
-  const entered = limit.validity.valid && quantity.validity.valid;
-  const spend = entered ? Math.min(cents(limit), cap) : cap;
-  const each = entered ? Math.floor(spend / quantity.valueAsNumber) : cap;
-  byId('budget-label').textContent = entered ? 'Budget per item' : 'Company spending limit';
-  byId('budget').textContent = money(each);
-  const terms = [`Approval over ${money(threshold)}: ${approver}`];
-  if (entered) terms.unshift(`${money(spend)} total, including GST and delivery.`);
-  if (entered && cents(limit) > cap) terms.unshift(`Company limit: ${money(cap)}.`);
-  byId('breakdown-text').textContent = terms.join(' ');
-}
-
 function renderList(approvals, pending) {
   byId('list-heading').textContent = approvals ? 'Approvals' : 'Purchase requests';
   const rows = byId('rows');
@@ -88,10 +74,11 @@ function renderList(approvals, pending) {
     const row = element('a', '', 'row');
     row.href = `#request/${request.id}`;
     const label = approvals ? `Review · ${request.policy.approver}` : stage;
+    const budget = request.limit === null ? '' : `${money(request.limit)} limit`;
     row.append(element('span', request.part, 't-link'),
-      element('span', cost ? money(cost) : `${money(request.limit)} limit`),
+      element('span', cost ? money(cost) : budget),
       element('strong', label, needsApproval ? 'p-warn' : 'p-sub'),
-      element('small', `${reference(request)} · ${request.requester} · ${when(request.created)}`));
+      element('small', [reference(request), request.requester, when(request.created)].filter(Boolean).join(' · ')));
     rows.append(row);
   }
 }
@@ -100,7 +87,8 @@ function quoteRow(offer, index) {
   const row = element('div', '', 'quote');
   const line = element('div', '', 'quote-line');
   line.append(element('strong', `${index + 1}. ${offer.seller}`), element('span', money(total(offer, current.quantity)), 'p-ok'));
-  row.append(line, element('p', `${current.quantity} × ${money(offer.unit)} + ${money(offer.shipping)} delivery`, 'p-dim'));
+  const multiplier = current.quantity === 1 ? '' : `${current.quantity} × `;
+  row.append(line, element('p', `${multiplier}${money(offer.unit)} + ${money(offer.shipping)} delivery`, 'p-dim'));
   const meta = element('div', '', 'quote-line fine');
   meta.append(element('span', when(offer.created)));
   if (offer.url) {
@@ -132,12 +120,15 @@ function renderRecord() {
   byId('specs').hidden = !specs;
   byId('specs').textContent = specs;
   byId('saved-date').textContent = `Created ${when(current.created)}`;
+  byId('price-label').textContent = quantity === 1 ? 'Items total (S$)' : 'Price each (S$)';
   const summary = byId('summary');
   summary.replaceChildren();
   for (const [name, value] of [
-    ['Requested by', requester], ['Quantity', quantity], ['Total budget', money(limit)],
+    ['Requested by', requester], ['Quantity', quantity > 1 && quantity], ['Total budget', limit !== null && money(limit)],
     ['Company limit', money(policy.cap)], ['Approval', `${policy.approver} for totals over ${money(policy.threshold)}`]
-  ]) summary.append(element('dt', name), element('dd', value));
+  ]) {
+    if (value) summary.append(element('dt', name), element('dd', value));
+  }
 
   const { stage, best, cost, flags, needsApproval } = assess(current);
   byId('stage').textContent = stage;
@@ -189,7 +180,8 @@ function render() {
     if (link.hash === `#${tab}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (page === 'new') budgetPreview();
+  byId('workspace').classList.toggle('request-page', page === 'new');
+  byId('page-title').textContent = page === 'new' ? 'Request items' : 'Purchase requests';
   if (page === 'list') renderList(route === 'approvals', pending);
   if (page === 'record') renderRecord();
   if (page === 'policy') {
@@ -223,31 +215,23 @@ for (const form of document.forms) {
   });
 }
 
-for (const example of intake.querySelectorAll('.examples button')) {
-  example.addEventListener('click', () => {
-    const field = intake.elements.part;
-    field.value = example.textContent;
-    field.setCustomValidity('');
-    field.focus();
-  });
-}
-intake.elements.limit.addEventListener('input', budgetPreview);
-intake.elements.quantity.addEventListener('input', budgetPreview);
-intake.addEventListener('reset', () => {
-  byId('extra').open = false;
-  queueMicrotask(budgetPreview);
-});
+intake.addEventListener('input', () => notify(''));
 intake.addEventListener('submit', () => {
-  const { part, specs, requester, quantity, limit } = intake.elements;
+  const { part, requester, limit } = intake.elements;
   const request = {
     id: crypto.randomUUID(), created: now(), requester: requester.value.trim(), part: part.value.trim(),
-    specs: specs.value.trim(), quantity: quantity.valueAsNumber, limit: cents(limit),
+    specs: '', quantity: 1, limit: limit.value ? cents(limit) : null,
     policy: workspace.policy, quotes: []
   };
   workspace.requests.unshift(request);
   save();
   intake.reset();
-  location.hash = `request/${request.id}`;
+  byId('extra').open = false;
+  notify(byId('storage-warning').hidden ? 'Request saved. ' : 'Request ready. ');
+  const share = element('button', 'Copy request', 't-link');
+  share.type = 'button';
+  share.addEventListener('click', () => copy(share, requestText(request)));
+  byId('notice').append(share);
 });
 
 settings.addEventListener('submit', () => {
@@ -281,9 +265,10 @@ review.addEventListener('submit', event => {
 
 byId('repeat').addEventListener('click', () => {
   intake.reset();
-  for (const field of ['part', 'specs', 'quantity', 'requester']) intake.elements[field].value = current[field];
-  byId('extra').open = Boolean(current.specs);
-  intake.elements.limit.value = (current.limit / 100).toFixed(2);
+  intake.elements.part.value = itemList(current);
+  intake.elements.requester.value = current.requester;
+  byId('extra').open = Boolean(current.requester || current.limit !== null);
+  if (current.limit !== null) intake.elements.limit.value = (current.limit / 100).toFixed(2);
   location.hash = 'new';
 });
 byId('delete').addEventListener('click', () => {

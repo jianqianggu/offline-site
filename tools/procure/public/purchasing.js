@@ -13,8 +13,8 @@ export function searchBrief({ id, part, specs, quantity, limit, policy }) {
     part, specs, quantity,
     destination: 'SG',
     currency: 'SGD',
-    maxTotalCents: Math.min(limit, policy.cap),
-    instructions: 'Use the item name or description as given. A part number is optional. If the meaning is unclear, ask before guessing. Check shopping apps live for this request. Match any details provided and check stock for the full quantity. Return up to three matches with seller, app, link, time checked, price each including GST and delivery fee. Flag missing costs. Do not add to a cart, order or pay.'
+    maxTotalCents: Math.min(limit ?? policy.cap, policy.cap),
+    instructions: 'Check shopping apps live for this request. Use the items and quantities as written. The quantity field multiplies the entire list. Ask if anything is unclear. Check stock and return up to three options for the complete request, with seller, app, link, time checked, GST-inclusive subtotal and delivery fee. Flag missing costs. Do not add to a cart, order or pay.'
   };
 }
 
@@ -32,7 +32,7 @@ export function assess(request) {
   const best = quotes[0];
   const cost = total(best, quantity);
   const flags = [];
-  if (cost > limit) flags.push(`${money(cost - limit)} over budget`);
+  if (limit !== null && cost > limit) flags.push(`${money(cost - limit)} over budget`);
   if (cost > policy.cap) flags.push(`${money(cost - policy.cap)} over the company limit`);
   if (cost > policy.threshold && !flags.length) flags.push(`Approval needed over ${money(policy.threshold)}`);
   const needsApproval = !decision && flags.length > 0;
@@ -40,14 +40,20 @@ export function assess(request) {
   return { stage, best, cost, flags, needsApproval };
 }
 
-export function requestText({ part, specs, quantity, limit }) {
-  return [`${quantity} × ${part}`, specs, `Budget: ${money(limit)} including GST and delivery.`].filter(Boolean).join('\n');
+export function itemList({ part, specs, quantity }) {
+  const items = quantity === 1 ? part : `${quantity} × ${part}`;
+  return specs ? `${items}\n${specs}` : items;
+}
+
+export function requestText(request) {
+  const items = itemList(request);
+  return request.limit === null ? items : `${items}\nBudget: ${money(request.limit)} including GST and delivery.`;
 }
 
 export function approvalText(request) {
   const { best, cost, flags } = assess(request);
   return [
-    `For ${request.policy.approver} · ${reference(request)} · ${request.requester}`,
+    [`For ${request.policy.approver}`, reference(request), request.requester].filter(Boolean).join(' · '),
     requestText(request),
     `Lowest total: ${money(cost)} from ${best.seller}.`,
     best.url,

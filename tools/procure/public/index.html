@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Purchase requests | Offline Model Company</title>
-  <meta name="description" content="Describe what you need for work, set a budget and compare prices including GST and delivery. No part number needed.">
+  <title>Request items | Offline Model Company</title>
+  <meta name="description" content="Write down what you need for work and save the request to share with your team.">
   <link rel="canonical" href="https://procure.offline.sg/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/theme.js"></script>
@@ -23,16 +23,15 @@
         <button class="mode-btn" type="button" data-set-theme="ubuntu" aria-pressed="false">ubuntu</button>
       </div>
     </header>
-    <main>
+    <main id="workspace" class="request-page">
       <div class="intro">
         <div>
           <h1>
             <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
               <path d="M3 10 18 2l15 8v16l-15 8-15-8zM3 10l15 8 15-8M18 18v16M10.5 6l15 8v6M8 21l5 2.7"/>
             </svg>
-            Purchase requests
+            <span id="page-title">Request items</span>
           </h1>
-          <p class="subtitle">Use your own words. No part number needed.</p>
         </div>
         <nav aria-label="Purchase requests">
           <a class="t-link" href="#new" aria-current="page">New request</a>
@@ -45,46 +44,24 @@
       <p id="storage-warning" class="p-orange" role="alert" hidden></p>
       <p id="notice" role="status"></p>
 
-      <section id="new" class="workspace" aria-label="New request">
-        <form id="intake" class="panel" autocomplete="off">
-          <div class="bar"><h2>New request</h2><button type="reset" class="t-link">Reset</button></div>
-          <div class="inputs fields">
-            <div class="wide">
-              <label>What do you need?<textarea name="part" required rows="2" maxlength="500" placeholder="A name or a short description"></textarea></label>
-              <div class="examples" role="group" aria-label="Try an example">
-                <span>Try:</span>
-                <button class="t-link" type="button">USB thumb drives</button>
-                <button class="t-link" type="button">NAS</button>
-                <button class="t-link" type="button">window cleaner</button>
-                <button class="t-link" type="button">shades</button>
-              </div>
-            </div>
+      <section id="new" aria-labelledby="page-title">
+        <form id="intake" autocomplete="off">
+          <div class="fields">
+            <textarea class="wide" name="part" aria-label="What do you need?" required rows="5" maxlength="2000" placeholder="What do you need? List the items and quantities here."></textarea>
             <details class="wide" id="extra">
-              <summary>Add details <span class="p-muted">(optional)</span></summary>
-              <textarea name="specs" aria-label="Extra details" rows="2" maxlength="1200" placeholder="Size, brand, model or what you’ll use it for"></textarea>
+              <summary>Add a budget or name</summary>
+              <div class="fields">
+                <label>Total budget (S$)<input type="number" name="limit" min="0.01" max="999999.99" step="0.01" inputmode="decimal"></label>
+                <label>Your name or team<input name="requester" maxlength="80"></label>
+              </div>
             </details>
-            <label>How many?<input type="number" name="quantity" value="1" min="1" max="9999" required inputmode="numeric"></label>
-            <label>Total budget (S$)<input type="number" name="limit" min="0.01" max="999999.99" step="0.01" required inputmode="decimal" placeholder="All items"></label>
-            <label class="wide">Your name or team<input name="requester" maxlength="80" required placeholder="e.g. Mei or Admin"></label>
           </div>
-          <div class="result">
-            <button type="submit" class="primary">Save request →</button>
-            <p class="fine">Only in this browser. No orders or payments.</p>
-          </div>
+          <button type="submit" class="primary">Save request</button>
         </form>
-        <aside class="guide" aria-label="Request preview">
-          <div class="section-title"><h2 id="budget-label">Company spending limit</h2><a class="t-link" href="#policy">Edit limits</a></div>
-          <p class="price-giant" id="budget"></p>
-          <p class="p-dim" id="breakdown-text" aria-live="polite"></p>
-          <div class="rule"></div>
-          <h2 class="p-head">How it works</h2>
-          <ol class="steps">
-            <li><h3 class="p-sub">Set a budget</h3><p>Include GST and delivery for the whole order.</p></li>
-            <li><h3 class="p-sub">Compare prices</h3><p>We’ll show the three lowest totals first.</p></li>
-            <li><h3 class="p-sub">Get approval if needed</h3><p>Copy the request, share it and save the reply.</p></li>
-          </ol>
-          <p class="connection"><strong class="p-warn">[ Preview ]</strong> Enter prices from shopping apps by hand. Live search isn’t connected yet.</p>
-        </aside>
+        <div class="section-title fine">
+          <span>Saved in this browser only.</span>
+          <a class="t-link" href="#requests">Saved requests</a>
+        </div>
       </section>
 
       <section id="list" class="page" aria-labelledby="list-heading" hidden>
@@ -145,7 +122,7 @@
               <form id="quote" autocomplete="off">
                 <div class="inputs fields">
                   <label class="wide">Shop or app<input name="seller" required maxlength="100"></label>
-                  <label>Price each (S$)<input type="number" name="unit" min="0.01" max="999999.99" step="0.01" required inputmode="decimal"></label>
+                  <label><span id="price-label">Items total (S$)</span><input type="number" name="unit" min="0.01" max="999999.99" step="0.01" required inputmode="decimal"></label>
                   <label>Delivery (S$)<input type="number" name="shipping" min="0" max="999999.99" step="0.01" required inputmode="decimal" placeholder="0 if free"></label>
                   <label class="wide">Product link <span class="p-muted">(optional)</span><input type="url" name="url" maxlength="1500" placeholder="https://"></label>
                   <label class="wide check"><input type="checkbox" required name="confirmed">It’s the right item, there’s enough stock and prices include GST.</label>
